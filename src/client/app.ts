@@ -332,6 +332,36 @@ const PHRASES: Phrase[] = [
   { id: 'Saya mau ke hotel.', ar: 'أُرِيدُ الذَّهَابَ إِلَى الْفُنْدُقِ', la: 'Urīd adh-dhahāb ilā al-funduq' },
   { id: 'Saya butuh dokter.', ar: 'أَحْتَاجُ إِلَى طَبِيبٍ', la: 'Aḥtāju ilā ṭabīb' },
   { id: 'Di mana saya bisa salat?', ar: 'أَيْنَ يُمْكِنُنِي أَنْ أُصَلِّيَ؟', la: 'Ayna yumkinunī an uṣallī?' },
+  { id: 'Saya lapar.', ar: 'أَنَا جَائِعٌ', la: 'Anā jā’i‘' },
+  { id: 'Saya haus.', ar: 'أَنَا عَطْشَانُ', la: 'Anā ‘aṭshān' },
+  { id: 'Saya mau makan.', ar: 'أُرِيدُ أَنْ آكُلَ', la: 'Urīdu an ākula' },
+  { id: 'Saya mau minum air.', ar: 'أُرِيدُ أَنْ أَشْرَبَ الْمَاءَ', la: 'Urīdu an asyraba al-mā’' },
+  { id: 'Saya mau istirahat.', ar: 'أُرِيدُ أَنْ أَسْتَرِيحَ', la: 'Urīdu an astarīḥa' },
+  { id: 'Saya capek.', ar: 'أَنَا مُتْعَبٌ', la: 'Anā mut‘ab' },
+  { id: 'Saya mau pulang ke hotel.', ar: 'أُرِيدُ الْعَوْدَةَ إِلَى الْفُنْدُقِ', la: 'Urīd al-‘awdata ilā al-funduq' },
+  { id: 'Tolong antar saya ke hotel.', ar: 'مِنْ فَضْلِكَ، أَوْصِلْنِي إِلَى الْفُنْدُقِ', la: 'Min faḍlik, awṣilnī ilā al-funduq' },
+  { id: 'Di mana kamar mandi?', ar: 'أَيْنَ الْحَمَّامُ؟', la: 'Ayna al-ḥammām?' },
+  { id: 'Saya mau beli oleh-oleh.', ar: 'أُرِيدُ أَنْ أَشْتَرِيَ هَدَايَا', la: 'Urīdu an asytariya hadāyā' },
+  { id: 'Terlalu mahal.', ar: 'غَالٍ جِدًّا', la: 'Ghālin jiddan' },
+  { id: 'Boleh kurang?', ar: 'هَلْ يُمْكِنُ تَخْفِيضُ السِّعْرِ؟', la: 'Hal yumkinu takhfīḍ as-si‘r?' },
+  { id: 'Saya mau salat di masjid.', ar: 'أُرِيدُ أَنْ أُصَلِّيَ فِي الْمَسْجِدِ', la: 'Urīdu an uṣalliya fī al-masjid' },
+  { id: 'Kapan waktu salat?', ar: 'مَتَى وَقْتُ الصَّلَاةِ؟', la: 'Matā waqt aṣ-ṣalāh?' },
+  { id: 'Saya sakit kepala.', ar: 'رَأْسِي يُؤْلِمُنِي', la: 'Ra’sī yu’limunī' },
+  { id: 'Saya sakit perut.', ar: 'بَطْنِي يُؤْلِمُنِي', la: 'Baṭnī yu’limunī' },
+  { id: 'Tolong panggil dokter.', ar: 'مِنْ فَضْلِكَ، اتَّصِلْ بِالطَّبِيبِ', la: 'Min faḍlik, ittaṣil biṭ-ṭabīb' },
+  { id: 'Saya kehilangan paspor saya.', ar: 'أَضَعْتُ جَوَازَ سَفَرِي', la: 'Aḍa‘tu jawāza safarī' },
+  { id: 'Di mana rombongan saya?', ar: 'أَيْنَ مَجْمُوعَتِي؟', la: 'Ayna majmū‘atī?' },
+  { id: 'Jam berapa berangkat?', ar: 'فِي أَيِّ سَاعَةٍ نَنْطَلِقُ؟', la: 'Fī ayyi sā‘atin nanṭaliqu?' },
+  { id: 'Saya mau tukar uang.', ar: 'أُرِيدُ أَنْ أَصْرِفَ النُّقُودَ', la: 'Urīdu an aṣrifa an-nuqūd' },
+  { id: 'Di mana ATM terdekat?', ar: 'أَيْنَ أَقْرَبُ صَرَّافٍ آلِيٍّ؟', la: 'Ayna aqrabu ṣarrāfin āliyy?' },
+  { id: 'Saya tidak mengerti.', ar: 'لَا أَفْهَمُ', la: 'Lā afham' },
+  { id: 'Tolong bicara pelan-pelan.', ar: 'مِنْ فَضْلِكَ، تَحَدَّثْ بِبُطْءٍ', la: 'Min faḍlik, taḥaddath bibuṭ’' },
+  { id: 'Saya mau naik bus.', ar: 'أُرِيدُ أَنْ أَرْكَبَ الْحَافِلَةَ', la: 'Urīdu an arkaba al-ḥāfilah' },
+  { id: 'Di mana tempat parkir bus?', ar: 'أَيْنَ مَوْقِفُ الْحَافِلَاتِ؟', la: 'Ayna mawqif al-ḥāfilāt?' },
+  { id: 'Saya mau makan nasi dan minum air Zamzam.', ar: 'أُرِيدُ أَنْ آكُلَ الْأَرُزَّ وَأَنْ أَشْرَبَ مَاءَ زَمْزَمَ', la: 'Urīdu an ākula al-aruzza wa an asyraba mā’a Zamzam' },
+  { id: 'Tolong bantu saya, saya tersesat dan tidak tahu jalan ke hotel.', ar: 'مِنْ فَضْلِكَ سَاعِدْنِي، أَنَا ضَائِعٌ وَلَا أَعْرِفُ الطَّرِيقَ إِلَى الْفُنْدُقِ', la: 'Min faḍlik sā‘idnī, anā ḍā’i‘ wa lā a‘rifu aṭ-ṭarīq ilā al-funduq' },
+  { id: 'Saya tidak bisa bicara bahasa Arab.', ar: 'لَا أَسْتَطِيعُ التَّحَدُّثَ بِالْعَرَبِيَّةِ', la: 'Lā astaṭī‘u at-taḥadduth bil-‘arabiyyah' },
+  { id: 'Saya butuh bantuan.', ar: 'أَحْتَاجُ إِلَى مُسَاعَدَةٍ', la: 'Aḥtāju ilā musā‘adah' },
 ];
 /* Checklist persiapan umrah pasangan — dikelompokkan. Setiap item punya id
  * stabil; item "both" dicentang per orang (kunci "id:suami" / "id:istri"),
@@ -450,7 +480,9 @@ const DICT: Record<string, string> = {
   'jawab': 'أجيب', 'menjawab': 'أجيب', 'bantu': 'أساعد', 'membantu': 'أساعد', 'tolong': 'من فضلك',
   'ambil': 'آخذ', 'mengambil': 'آخذ', 'beri': 'أعطي', 'memberi': 'أعطي', 'bayar': 'أدفع', 'membayar': 'أدفع',
   'buka': 'أفتح', 'membuka': 'أفتح', 'tutup': 'أغلق', 'menutup': 'أغلق', 'masuk': 'أدخل', 'keluar': 'أخرج',
-  'naik': 'أصعد', 'turun': 'أنزل', 'lupa': 'نسيت', 'ingat': 'أتذكر', 'bisa': 'أستطيع', 'boleh': 'يمكن',
+  'naik': 'أركب', 'turun': 'أنزل', 'naik ojek': 'أركب دراجة نارية', 'naik pesawat': 'أركب الطائرة',
+  'naik kereta': 'أركب القطار', 'naik taksi': 'أركب سيارة أجرة', 'naik mobil': 'أركب السيارة',
+  'naik kapal': 'أركب السفينة', 'naik tangga': 'أصعد الدرج', 'naik lift': 'أركب المصعد', 'lupa': 'نسيت', 'ingat': 'أتذكر', 'bisa': 'أستطيع', 'boleh': 'يمكن',
   'harus': 'يجب', 'jangan': 'لا', 'tersesat': 'ضائع', 'sakit': 'مريض',
   /* tempat */
   'masjid': 'مسجد', 'masjidil haram': 'المسجد الحرام', 'hotel': 'فندق', 'bandara': 'مطار', 'pasar': 'سوق',
@@ -506,6 +538,83 @@ const DICT: Record<string, string> = {
   /* kata sambung */
   'ke': 'إلى', 'dari': 'من', 'di': 'في', 'dengan': 'مع', 'tanpa': 'بدون', 'untuk': 'ل', 'dan': 'و',
   'atau': 'أو', 'tapi': 'لكن', 'karena': 'لأن', 'jika': 'إذا',
+  /* keadaan & kata kerja sehari-hari (yang bocor di uji 2026-12-01) */
+  'lapar': 'جائع', 'haus': 'عطشان', 'istirahat': 'أستريح', 'waktu istirahat': 'وقت الراحة', 'capek': 'متعب',
+  'lelah': 'متعب', 'mengerti': 'أفهم', 'tidak mengerti': 'لا أفهم', 'tahu': 'أعرف', 'tidak tahu': 'لا أعرف',
+  'tidak tahu jalan': 'لا أعرف الطريق', 'bantu saya': 'ساعدني', 'tolong bantu saya': 'من فضلك ساعدني',
+  'saya tersesat': 'أنا ضائع', 'sakit kepala': 'ألم في الرأس', 'kepala saya': 'رأسي', 'perut saya': 'بطني',
+  'sakit perut': 'ألم في البطن', 'sakit gigi': 'ألم في الأسنان', 'sakit tenggorokan': 'ألم في الحلق',
+  'tenggorokan': 'حلق', 'terdekat': 'الأقرب', 'atm': 'صراف آلي', 'bus': 'حافلة', 'naik bus': 'أركب الحافلة',
+  'parkir': 'موقف', 'tempat parkir': 'موقف السيارات', 'tukar': 'أصرف', 'tukar uang': 'أصرف النقود',
+  'berangkat': 'يغادر', 'keberangkatan': 'مغادرة', 'kedatangan': 'وصول', 'rombongan': 'مجموعة',
+  'rombongan saya': 'مجموعتي', 'kelompok': 'مجموعة', 'kelompok saya': 'مجموعتي', 'paspor saya': 'جواز سفري',
+  'hotel saya': 'فندقي', 'kamar saya': 'غرفتي', 'tas saya': 'حقيبتي', 'uang saya': 'نقودي', 'nama saya': 'اسمي',
+  'nomor saya': 'رقمي', 'telepon saya': 'هاتفي', 'keluarga saya': 'عائلتي', 'anak saya': 'ابني',
+  'suami saya': 'زوجي', 'istri saya': 'زوجتي', 'teman saya': 'صديقي', 'oleh-oleh': 'هدايا', 'oleh oleh': 'هدايا',
+  'pelan-pelan': 'ببطء', 'pelan': 'ببطء', 'panggil dokter': 'اتصل بالطبيب', 'boleh kurang': 'هل يمكن التخفيض؟',
+  'kurang': 'أقل', 'jam berapa': 'في أي ساعة', 'berapa jam': 'كم ساعة', 'bantuan': 'مساعدة',
+  'saya punya': 'عندي', 'punya saya': 'لي', 'milik saya': 'لي', 'nomor telepon': 'رقم الهاتف',
+  'nomor kamar': 'رقم الغرفة', 'nomor paspor': 'رقم الجواز', 'kamar kecil': 'حمام',
+  /* kata kerja tambahan */
+  'mandi': 'أستحم', 'ganti': 'أبدل', 'cuci': 'أغسل', 'baca': 'أقرأ', 'tulis': 'أكتب', 'kirim': 'أرسل',
+  'terima': 'أستلم', 'pesan': 'أطلب', 'sewa': 'أستأجر', 'pinjam': 'أستعير', 'kembali': 'أعود',
+  'tinggal': 'أبقى', 'memotret': 'أصور', 'berfoto': 'ألتقط صورة', 'video': 'فيديو', 'menelepon': 'أتصل',
+  'panggil': 'اتصل بـ', 'hubungi': 'اتصل بـ', 'antar': 'أوصل', 'antar saya': 'أوصلني', 'jemput': 'أستقبل',
+  'bawa': 'أحمل', 'membawa': 'أحمل', 'letakkan': 'أضع', 'taruh': 'أضع', 'temukan': 'أجد',
+  'hilang': 'مفقود', 'kehilangan': 'أضعت', 'menemukan': 'أجد', 'masak': 'أطبخ', 'belajar': 'أتعلم',
+  'kerja': 'أعمل', 'berdoa': 'أدعو', 'berdzikir': 'أذكر', 'berwudu': 'أتوضأ', 'berpuasa': 'أصوم',
+  'berhaji': 'أحج', 'berumrah': 'أعتمر',
+  /* makanan & minuman tambahan */
+  'jus': 'عصير', 'teh manis': 'شاي حلو', 'air mineral': 'مياه معدنية', 'air panas': 'ماء ساخن',
+  'air dingin': 'ماء بارد', 'es': 'ثلج', 'telur': 'بيض', 'sayur': 'خضار', 'sup': 'حساء', 'mie': 'معكرونة',
+  'keju': 'جبن', 'coklat': 'شوكولاتة', 'rendang': 'رندانغ', 'bakso': 'باكسو', 'soto': 'سوتو',
+  /* belanja */
+  'tawar': 'أساوم', 'diskon': 'تخفيض', 'toko': 'متجر', 'kasir': 'أمين الصندوق', 'struk': 'إيصال',
+  'kantong': 'كيس', 'plastik': 'بلاستيك', 'kios': 'كشك', 'hadiah': 'هدية', 'sajadah': 'سجادة',
+  'tasbih': 'مسبحة', 'kerudung': 'حجاب', 'jilbab': 'حجاب', 'minyak wangi': 'عطر', 'parfum': 'عطر',
+  'mainan': 'لعبة', 'kaos': 'قميص',
+  /* transportasi */
+  'pesawat': 'طائرة', 'kereta': 'قطار', 'taksi': 'سيارة أجرة', 'mobil': 'سيارة', 'motor': 'دراجة نارية',
+  'sopir': 'سائق', 'supir': 'سائق', 'penumpang': 'راكب', 'bagasi': 'أمتعة', 'terminal': 'محطة', 'gerbang': 'بوابة',
+  'ojek': 'دراجة أجرة', 'kapal': 'سفينة', 'nabawi': 'النبوي', 'masjid nabawi': 'المسجد النبوي',
+  'haram': 'حرام', 'pergian': 'ذهاب', 'es teh': 'شاي مثلج', 'teh es': 'شاي مثلج',
+  /* kesehatan tambahan */
+  'muntah': 'أتقيأ', 'diare': 'إسهال', 'alergi': 'حساسية', 'asma': 'ربو', 'diabetes': 'سكري',
+  'jantung': 'قلب', 'mata': 'عين', 'telinga': 'أذن', 'hidung': 'أنف', 'mulut': 'فم', 'gigi': 'سن',
+  'leher': 'عنق', 'bahu': 'كتف', 'tangan': 'يد', 'kaki': 'قدم', 'punggung': 'ظهر', 'dada': 'صدر',
+  'kulit': 'جلد', 'gatal': 'حكة', 'bengkak': 'تورم', 'jatuh': 'أسقط', 'patah': 'كسر', 'pendarahan': 'نزيف',
+  'perawat': 'ممرض', 'klinik': 'عيادة', 'kursi roda': 'كرسي متحرك', 'tongkat': 'عصا',
+  /* dokumen & barang tambahan */
+  'ktp': 'بطاقة الهوية', 'sim': 'رخصة قيادة', 'surat': 'رسالة', 'dokumen': 'وثيقة', 'fotokopi': 'نسخة',
+  'boarding pass': 'بطاقة الصعود', 'kartu boarding': 'بطاقة الصعود', 'ransel': 'حقيبة ظهر',
+  'dompet': 'محفظة', 'kartu kredit': 'بطاقة ائتمان', 'kartu debit': 'بطاقة خصم',
+  /* ibadah tambahan */
+  'miqat': 'ميقات', 'niat': 'نية', 'talbiyah': 'تلبية', 'tahallul': 'تحلل', 'cukur': 'أحلق',
+  'kain ihram': 'ملابس الإحرام', 'mukena': 'ثوب الصلاة', 'sujud': 'سجود', 'ruku': 'ركوع', 'azan': 'أذان',
+  'iqamah': 'إقامة', 'imam': 'إمام', 'muazin': 'مؤذن', 'khutbah': 'خطبة', 'salat jamaah': 'صلاة الجماعة',
+  'salat jumat': 'صلاة الجمعة', 'tayamum': 'تيمم', 'hajar aswad': 'الحجر الأسود',
+  'maqam ibrahim': 'مقام إبراهيم', 'bukit safa': 'جبل الصفا', 'bukit marwah': 'جبل المروة',
+  /* waktu tambahan & angka tambahan */
+  'waktu': 'وقت', 'hari': 'يوم', 'minggu': 'أسبوع', 'bulan': 'شهر', 'tahun': 'سنة', 'detik': 'ثانية',
+  'subuh': 'فجر', 'zuhur': 'ظهر', 'asar': 'عصر', 'magrib': 'مغرب', 'isya': 'عشاء', 'fajar': 'فجر',
+  'tengah malam': 'منتصف الليل', 'besok pagi': 'صباح الغد', 'kemarin sore': 'عصر الأمس',
+  'sebelas': 'أحد عشر', 'dua belas': 'اثنا عشر', 'tiga belas': 'ثلاثة عشر', 'lima belas': 'خمسة عشر',
+  'dua puluh lima': 'خمسة وعشرون', 'lima puluh': 'خمسون',
+  /* kata sifat */
+  'mudah': 'سهل', 'sulit': 'صعب', 'gampang': 'سهل', 'susah': 'صعب', 'hangat': 'دافئ', 'sejuk': 'بارد',
+  'terang': 'مضيء', 'gelap': 'مظلم', 'ramai': 'مزدحم', 'sepi': 'هادئ', 'penuh': 'ممتلئ', 'kosong': 'فارغ',
+  'berat': 'ثقيل', 'ringan': 'خفيف', 'tinggi': 'مرتفع', 'rendah': 'منخفض', 'panjang': 'طويل',
+  'pendek': 'قصير', 'lebar': 'واسع', 'sempit': 'ضيق', 'kuat': 'قوي', 'lemah': 'ضعيف', 'senang': 'سعيد',
+  'sedih': 'حزين', 'marah': 'غاضب', 'takut': 'خائف', 'tenang': 'هادئ', 'ngantuk': 'نعسان',
+  'kenyang': 'شبعان', 'basah': 'مبلل', 'kering': 'جاف', 'bagus': 'جميل', 'jelek': 'قبيح',
+  'cantik': 'جميلة', 'pintar': 'ذكي', 'bodoh': 'غبي', 'biasa': 'عادي', 'istimewa': 'خاص',
+  /* keterangan & kata tanya tambahan */
+  'sangat': 'جدا', 'sekali': 'جدا', 'agak': 'قليلا', 'lumayan': 'مقبول', 'terlalu': 'جدا',
+  'hampir': 'تقريبا', 'sudah': 'قد', 'belum': 'لم', 'masih': 'ما زال', 'lagi': 'مرة أخرى',
+  'juga': 'أيضا', 'hanya': 'فقط', 'saja': 'فقط', 'setiap': 'كل', 'masing-masing': 'كل واحد',
+  'beberapa': 'بعض', 'cukup': 'كاف', 'lebih': 'أكثر', 'paling': 'الأكثر', 'sama': 'نفس',
+  'beda': 'مختلف', 'lain': 'آخر', 'mengapa': 'لماذا', 'yang mana': 'أي', 'apakah': 'هل',
+  'bisakah': 'هل يمكن', 'bolehkah': 'هل يمكن',
 };
 
 /* ---------- Suara (TTS perangkat) ---------- */
@@ -1324,8 +1433,54 @@ interface TranslateResult {
   note: string;
 }
 
+/* Transliterasi kata Indonesia ke huruf Arab — dipakai HANYA untuk kata yang
+ * tidak ada di kamus, supaya hasil terjemahan tetap murni huruf Arab dan
+ * tidak ada kata Indonesia yang menyelinap ke dalam kalimat Arab. */
+function transliterateId(word: string): string {
+  const digraphs: Record<string, string> = {
+    ng: 'نغ', ny: 'ني', sy: 'ش', kh: 'خ', ch: 'تش', th: 'ث', sh: 'ش', dh: 'ذ', gh: 'غ',
+  };
+  const singles: Record<string, string> = {
+    a: 'ا', b: 'ب', c: 'تش', d: 'د', e: 'ي', f: 'ف', g: 'غ', h: 'ه', i: 'ي', j: 'ج', k: 'ك',
+    l: 'ل', m: 'م', n: 'ن', o: 'و', p: 'ب', q: 'ق', r: 'ر', s: 'س', t: 'ت', u: 'و', v: 'ف',
+    w: 'و', x: 'كس', y: 'ي', z: 'ز', "'": 'ء',
+  };
+  let out = '';
+  const w = word.toLowerCase();
+  let i = 0;
+  while (i < w.length) {
+    const two = w.slice(i, i + 2);
+    if (digraphs[two]) {
+      out += digraphs[two];
+      i += 2;
+    } else {
+      out += singles[w[i] as string] || '';
+      i++;
+    }
+  }
+  return out || word;
+}
+
+/* Transliterasi kata Arab ke huruf Latin — dipakai HANYA untuk kata yang tidak
+ * ada di kamus saat arah Arab → Indonesia, supaya hasilnya tetap murni Latin. */
+function transliterateAr(word: string): string {
+  const map: Record<string, string> = {
+    ا: 'a', أ: 'a', إ: 'i', آ: 'a', ب: 'b', ت: 't', ث: 'ts', ج: 'j', ح: 'h', خ: 'kh', د: 'd',
+    ذ: 'dz', ر: 'r', ز: 'z', س: 's', ش: 'sy', ص: 's', ض: 'd', ط: 't', ظ: 'z', ع: "'", غ: 'gh',
+    ف: 'f', ق: 'q', ك: 'k', ل: 'l', م: 'm', ن: 'n', ه: 'h', ة: 'h', و: 'w', ي: 'y', ى: 'a',
+    ؤ: 'u', ئ: 'i', ء: "'",
+  };
+  return word
+    .replace(/[ً-ٰٟـ]/g, '')
+    .split('')
+    .map((ch) => map[ch] || '')
+    .join('');
+}
+
 /* Terjemah kata-per-kata dengan longest-match (kunci DICT 1-3 kata).
- * Mengembalikan teks Arab dan daftar kata yang tidak ada di kamus. */
+ * Mengembalikan teks Arab dan daftar kata yang tidak ada di kamus.
+ * Kata yang tidak dikenal DITRANSLITERASI ke huruf Arab (bukan dibiarkan
+ * dalam huruf Latin), jadi kalimat hasil selalu murni huruf Arab. */
 function translateWords(text: string): { ar: string; unknown: string[] } {
   const clean = text
     .trim()
@@ -1352,7 +1507,7 @@ function translateWords(text: string): { ar: string; unknown: string[] } {
       }
     }
     if (!matched) {
-      out.push('[' + words[i] + ']');
+      out.push(transliterateId(words[i] as string));
       unknown.push(words[i] as string);
       i++;
     }
@@ -1378,24 +1533,37 @@ function nearestPhrase(text: string): string {
 
 function translateFree(text: string, dir: string): TranslateResult {
   const key = text.trim().toLowerCase().replace(/[?.!]+$/, '');
-  const hit = PHRASES.find(
-    (p) => p.id.toLowerCase().replace(/[?.!]+$/, '') === key || p.id.toLowerCase().includes(key) || key.includes(p.id.toLowerCase().replace(/[?.]/g, '')),
-  );
+  /* Frasa: hanya cocok persis. (Pencocokan "awalan frasa" dihapus karena
+   * pernah salah: "Saya mau makan bakso..." malah mengambil terjemahan
+   * frasa pendek "Saya mau makan." dan membuang sisa kalimatnya.) */
+  const strip = (s: string): string => s.toLowerCase().replace(/[?.!]+$/, '');
+  const hit = PHRASES.find((p) => strip(p.id) === key);
   if (hit) {
     return dir === 'id-ar'
       ? { ar: hit.ar, la: hit.la, note: 'Ditemukan di buku frasa bawaan (offline).' }
       : { ar: hit.id, la: '', note: 'Ditemukan di buku frasa bawaan (offline).' };
   }
   if (dir === 'id-ar') {
+    /* Kata kerja yang kalau didahului "mau/ingin" memakai "أن" (mis. "saya
+     * mau makan" → "أريد أن آكل"), bukan sekadar "أريد آكل". */
+    const WANT_VERBS = new Set([
+      'makan', 'minum', 'tidur', 'istirahat', 'pergi', 'pulang', 'duduk', 'berdiri', 'jalan',
+      'berjalan', 'berlari', 'bangun', 'mandi', 'beli', 'membeli', 'cari', 'mencari', 'naik',
+      'turun', 'baca', 'tulis', 'memotret', 'berfoto', 'sewa', 'pinjam', 'kirim', 'pesan',
+      'ganti', 'cuci', 'masak', 'belajar', 'kerja', 'berdoa', 'berwudu', 'berpuasa',
+    ]);
     /* Pola kalimat umum jemaah — dicek sebelum kata-per-kata. */
-    const patterns: Array<[RegExp, (t: { ar: string; unknown: string[] }) => string]> = [
+    const patterns: Array<[RegExp, (t: { ar: string; unknown: string[] }, slot: string) => string]> = [
       [/^(?:saya |aku )?(?:mau|ingin) ke (.+)$/, (t) => 'أريد الذهاب إلى ' + t.ar],
       [/^(?:saya |aku )?butuh (.+)$/, (t) => 'أحتاج إلى ' + t.ar],
       [/^di mana (.+)$/, (t) => 'أين ' + t.ar + '؟'],
       [/^berapa (?:harga|harganya) (.+)$/, (t) => 'كم سعر ' + t.ar + '؟'],
       [/^tolong (.+)$/, (t) => 'من فضلك ' + t.ar],
       [/^(?:saya |aku )?tersesat/, () => 'أنا ضائع، من فضلك ساعدني'],
-      [/^(?:saya |aku )?(?:mau|ingin) (.+)$/, (t) => 'أريد ' + t.ar],
+      [
+        /^(?:saya |aku )?(?:mau|ingin) (.+)$/,
+        (t, slot) => (WANT_VERBS.has(slot.split(' ')[0] as string) ? 'أريد أن ' + t.ar : 'أريد ' + t.ar),
+      ],
     ];
     for (const [re, build] of patterns) {
       const m = key.match(re);
@@ -1405,32 +1573,71 @@ function translateFree(text: string, dir: string): TranslateResult {
         const note =
           t.unknown.length === 0
             ? 'Terjemahan offline dari kamus bawaan (pola kalimat umum).'
-            : 'Kata yang belum ada di kamus: ' + t.unknown.join(', ') + '. ' + nearestPhrase(text);
-        return { ar: build(t), la: '', note };
+            : 'Kata yang belum ada di kamus (ditulis dengan huruf Arab di atas): ' +
+              t.unknown.join(', ') +
+              '. ' +
+              nearestPhrase(text);
+        return { ar: build(t, slot), la: '', note };
       }
     }
     const t = translateWords(key);
     const note =
       t.unknown.length === 0
         ? 'Terjemahan offline dari kamus bawaan.'
-        : 'Kata yang belum ada di kamus: ' + t.unknown.join(', ') + '. Kata itu ditampilkan dalam [tanda kurung]. ' + nearestPhrase(text);
+        : 'Kata yang belum ada di kamus (ditulis dengan huruf Arab di atas): ' +
+          t.unknown.join(', ') +
+          '. ' +
+          nearestPhrase(text);
     return { ar: t.ar, la: '', note };
   }
-  /* Arab → Indonesia: balikkan kamus kata-per-kata untuk kata yang dikenal. */
+  /* Arab → Indonesia: balikkan kamus kata-per-kata untuk kata yang dikenal;
+   * kata yang tidak dikenal ditransliterasi ke huruf Latin supaya hasilnya
+   * tetap murni huruf Latin. Pencocokan longest-match (3→1 kata) supaya
+   * frasa Arab seperti "المسجد الحرام" dikenali utuh, dan awalan "ال"
+   * dilepas saat mencari (mis. "الفندق" → "فندق"). */
   const rev: Record<string, string> = {};
   Object.keys(DICT).forEach((k) => {
     if (!rev[DICT[k] as string]) rev[DICT[k] as string] = k;
   });
+  rev['ذهاب'] = 'pergi'; /* "أريد الذهاب" = "saya mau pergi", bukan "pergian" */
   const words = text.trim().split(/\s+/);
-  const out = words.map((w) => rev[w.replace(/[؟?!.,;:،]+/g, '')] || '[' + w + ']');
-  const unknown = words.filter((w) => !rev[w.replace(/[؟?!.,;:،]+/g, '')]);
+  const bare = words.map((w) => w.replace(/[؟?!.,;:،]+/g, ''));
+  const stripAl = (w: string): string => (w.startsWith('ال') ? w.slice(2) : w);
+  const out: string[] = [];
+  const unknown: string[] = [];
+  let i = 0;
+  while (i < bare.length) {
+    let matched = false;
+    for (let len = 3; len >= 1; len--) {
+      if (i + len > bare.length) continue;
+      const raw = bare.slice(i, i + len).join(' ');
+      const stripped = bare
+        .slice(i, i + len)
+        .map(stripAl)
+        .join(' ');
+      const found = rev[raw] || rev[stripped];
+      if (found) {
+        out.push(found);
+        i += len;
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) {
+      out.push(transliterateAr(bare[i] as string));
+      unknown.push(words[i] as string);
+      i++;
+    }
+  }
   return {
     ar: out.join(' '),
     la: '',
     note:
       unknown.length === 0
         ? 'Terjemahan offline dari kamus bawaan.'
-        : 'Kata yang belum ada di kamus: ' + unknown.join(', ') + '. Coba frasa di bawah, atau gunakan layanan online bila ada internet.',
+        : 'Kata yang belum ada di kamus (ditulis dengan huruf Latin di atas): ' +
+          unknown.join(', ') +
+          '. Coba frasa di bawah, atau gunakan layanan online bila ada internet.',
   };
 }
 
