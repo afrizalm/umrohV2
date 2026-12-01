@@ -47,6 +47,7 @@ export interface AppState {
   checklist: BoolMap;
   journal: JournalEntry[];
   trHistory: string[];
+  theme: 'light' | 'dark';
 }
 
 const DEFAULT_STATE: AppState = {
@@ -58,6 +59,7 @@ const DEFAULT_STATE: AppState = {
   checklist: {},
   journal: [],
   trHistory: [],
+  theme: 'light',
 };
 
 function clone<T>(x: T): T {
@@ -92,6 +94,7 @@ function getState(): AppState {
       checklist: parsed.checklist ?? {},
       journal: Array.isArray(parsed.journal) ? parsed.journal : [],
       trHistory: Array.isArray(parsed.trHistory) ? parsed.trHistory : [],
+      theme: parsed.theme === 'dark' ? 'dark' : 'light',
     };
   } catch {
     return clone(DEFAULT_STATE);
@@ -154,6 +157,10 @@ function validateState(input: unknown): AppState | string {
   if (input.checklist !== undefined) {
     if (!isBoolMap(input.checklist)) return 'checklist harus berisi true/false';
     out.checklist = input.checklist;
+  }
+  if (input.theme !== undefined) {
+    if (input.theme !== 'light' && input.theme !== 'dark') return 'theme harus light atau dark';
+    out.theme = input.theme;
   }
   if (input.journal !== undefined) {
     if (!Array.isArray(input.journal) || input.journal.length > 500) {
