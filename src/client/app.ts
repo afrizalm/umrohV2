@@ -326,6 +326,12 @@ const PHRASES: Phrase[] = [
   { id: 'Saya dari Indonesia.', ar: 'أَنَا مِنْ إِنْدُونِيسِيَا', la: 'Ana min Indonesia' },
   { id: 'Maaf, permisi.', ar: 'عَفْوًا، لَوْ سَمَحْتَ', la: '‘Afwan, law samahta' },
   { id: 'Di mana tempat wudu?', ar: 'أَيْنَ مَكَانُ الْوُضُوءِ؟', la: 'Ayna makan al-wudu’?' },
+  { id: 'Saya mau ke Masjidil Haram.', ar: 'أُرِيدُ الذَّهَابَ إِلَى الْمَسْجِدِ الْحَرَامِ', la: 'Urīd adh-dhahāb ilā al-Masjid al-Ḥarām' },
+  { id: 'Saya tersesat, tolong bantu saya.', ar: 'أَنَا ضَائِعٌ، مِنْ فَضْلِكَ سَاعِدْنِي', la: 'Anā ḍā’i‘, min faḍlik sā‘idnī' },
+  { id: 'Berapa harga makanan ini?', ar: 'كَمْ سِعْرُ هَذَا الطَّعَامِ؟', la: 'Kam si‘r hādhā aṭ-ṭa‘ām?' },
+  { id: 'Saya mau ke hotel.', ar: 'أُرِيدُ الذَّهَابَ إِلَى الْفُنْدُقِ', la: 'Urīd adh-dhahāb ilā al-funduq' },
+  { id: 'Saya butuh dokter.', ar: 'أَحْتَاجُ إِلَى طَبِيبٍ', la: 'Aḥtāju ilā ṭabīb' },
+  { id: 'Di mana saya bisa salat?', ar: 'أَيْنَ يُمْكِنُنِي أَنْ أُصَلِّيَ؟', la: 'Ayna yumkinunī an uṣallī?' },
 ];
 /* Checklist persiapan umrah pasangan — dikelompokkan. Setiap item punya id
  * stabil; item "both" dicentang per orang (kunci "id:suami" / "id:istri"),
@@ -426,7 +432,81 @@ function migrateChecklist(): void {
   }
   state.checklist = next;
 }
-const DICT: Record<string, string> = { 'di mana': 'أين', pintu: 'باب', masuk: 'مدخل', 'masjidil haram': 'المسجد الحرام', toilet: 'دورة المياه', berapa: 'كم', harganya: 'سعره', harga: 'سعر', tolong: 'من فضلك', 'terima kasih': 'شكرا', hotel: 'فندق', saya: 'أنا', air: 'ماء', zamzam: 'زمزم', perempuan: 'نساء', bantu: 'مساعدة', indonesia: 'إندونيسيا', maaf: 'عفوا', wudu: 'وضوء', tempat: 'مكان', 'berapa harganya': 'كم سعره' };
+/* Kamus kata-per-kata Indonesia → Arab untuk jemaah umrah.
+ * Kunci bisa 1-3 kata; pencocokan memakai longest-match supaya frasa
+ * seperti "masjidil haram" atau "saya mau" diterjemahkan utuh. */
+const DICT: Record<string, string> = {
+  /* kata ganti & kata tanya */
+  'saya': 'أنا', 'aku': 'أنا', 'kamu': 'أنت', 'anda': 'أنت', 'dia': 'هو', 'kami': 'نحن', 'kita': 'نحن', 'mereka': 'هم',
+  'ini': 'هذا', 'itu': 'ذلك', 'siapa': 'من', 'apa': 'ماذا', 'di mana': 'أين', 'ke mana': 'إلى أين', 'dari mana': 'من أين',
+  'kapan': 'متى', 'kenapa': 'لماذا', 'bagaimana': 'كيف', 'berapa': 'كم', 'yang': 'الذي',
+  /* kata kerja umum */
+  'saya mau': 'أريد', 'mau': 'أريد', 'ingin': 'أريد', 'saya butuh': 'أحتاج إلى', 'butuh': 'أحتاج إلى',
+  'pergi': 'أذهب', 'pulang': 'أعود', 'datang': 'آتي', 'cari': 'أبحث عن', 'mencari': 'أبحث عن',
+  'beli': 'أشتري', 'membeli': 'أشتري', 'makan': 'آكل', 'minum': 'أشرب', 'tidur': 'أنام', 'bangun': 'أستيقظ',
+  'duduk': 'أجلس', 'berdiri': 'أقف', 'jalan': 'أمشي', 'berjalan': 'أمشي', 'berlari': 'أركض',
+  'berhenti': 'أتوقف', 'tunggu': 'انتظر', 'menunggu': 'انتظر', 'lihat': 'أرى', 'melihat': 'أرى',
+  'dengar': 'أسمع', 'mendengar': 'أسمع', 'bicara': 'أتكلم', 'berbicara': 'أتكلم', 'tanya': 'أسأل', 'bertanya': 'أسأل',
+  'jawab': 'أجيب', 'menjawab': 'أجيب', 'bantu': 'أساعد', 'membantu': 'أساعد', 'tolong': 'من فضلك',
+  'ambil': 'آخذ', 'mengambil': 'آخذ', 'beri': 'أعطي', 'memberi': 'أعطي', 'bayar': 'أدفع', 'membayar': 'أدفع',
+  'buka': 'أفتح', 'membuka': 'أفتح', 'tutup': 'أغلق', 'menutup': 'أغلق', 'masuk': 'أدخل', 'keluar': 'أخرج',
+  'naik': 'أصعد', 'turun': 'أنزل', 'lupa': 'نسيت', 'ingat': 'أتذكر', 'bisa': 'أستطيع', 'boleh': 'يمكن',
+  'harus': 'يجب', 'jangan': 'لا', 'tersesat': 'ضائع', 'sakit': 'مريض',
+  /* tempat */
+  'masjid': 'مسجد', 'masjidil haram': 'المسجد الحرام', 'hotel': 'فندق', 'bandara': 'مطار', 'pasar': 'سوق',
+  'restoran': 'مطعم', 'toilet': 'دورة المياه', 'rumah sakit': 'مستشفى', 'apotek': 'صيدلية', 'bank': 'بنك',
+  'stasiun': 'محطة', 'pintu': 'باب', 'pintu masuk': 'مدخل', 'jalan raya': 'طريق', 'kamar': 'غرفة',
+  'lift': 'مصعد', 'tangga': 'درج', 'kamar mandi': 'حمام', 'tempat wudu': 'مكان الوضوء',
+  "ka'bah": 'الكعبة', 'kabab': 'الكعبة', 'safa': 'الصفا', 'marwah': 'المروة', 'mekah': 'مكة', 'mekkah': 'مكة',
+  'madinah': 'المدينة', 'jeddah': 'جدة', 'indonesia': 'إندونيسيا', 'tempat': 'مكان',
+  /* arah & posisi */
+  'kiri': 'يسار', 'kanan': 'يمين', 'lurus': 'مستقيم', 'dekat': 'قريب', 'jauh': 'بعيد', 'depan': 'أمام',
+  'belakang': 'خلف', 'atas': 'فوق', 'bawah': 'تحت', 'utara': 'شمال', 'selatan': 'جنوب', 'timur': 'شرق',
+  'barat': 'غرب', 'di sini': 'هنا', 'di sana': 'هناك', 'sebelah': 'بجانب', 'di dalam': 'داخل', 'di atas': 'فوق',
+  'di bawah': 'تحت', 'antara': 'بين', 'setelah': 'بعد', 'sebelum': 'قبل',
+  /* angka */
+  'satu': 'واحد', 'dua': 'اثنان', 'tiga': 'ثلاثة', 'empat': 'أربعة', 'lima': 'خمسة', 'enam': 'ستة',
+  'tujuh': 'سبعة', 'delapan': 'ثمانية', 'sembilan': 'تسعة', 'sepuluh': 'عشرة',
+  'dua puluh': 'عشرون', 'tiga puluh': 'ثلاثون', 'seratus': 'مائة', 'seribu': 'ألف',
+  /* makanan & minuman */
+  'makanan': 'طعام', 'nasi': 'أرز', 'roti': 'خبز', 'ayam': 'دجاج', 'daging': 'لحم', 'ikan': 'سمك',
+  'air': 'ماء', 'teh': 'شاي', 'kopi': 'قهوة', 'buah': 'فاكهة', 'kurma': 'تمر', 'susu': 'حليب',
+  'gula': 'سكر', 'garam': 'ملح', 'sarapan': 'فطور', 'makan siang': 'غداء', 'makan malam': 'عشاء',
+  'pedas': 'حار', 'manis': 'حلو', 'halal': 'حلال',
+  /* kesehatan & darurat */
+  'kepala': 'رأس', 'perut': 'بطن', 'demam': 'حمى', 'batuk': 'سعال', 'pilek': 'زكام', 'obat': 'دواء',
+  'dokter': 'طبيب', 'darurat': 'طوارئ', 'ambulans': 'إسعاف', 'sehat': 'بصحة جيدة', 'pusing': 'دوار',
+  'mual': 'غثيان', 'luka': 'جرح', 'perban': 'ضمادة', 'masker': 'كمامة', 'vitamin': 'فيتامين',
+  /* waktu */
+  'hari ini': 'اليوم', 'besok': 'غدا', 'kemarin': 'أمس', 'pagi': 'صباح', 'siang': 'ظهر', 'sore': 'عصر',
+  'malam': 'ليل', 'jam': 'ساعة', 'menit': 'دقيقة', 'sekarang': 'الآن', 'nanti': 'لاحقا',
+  'cepat': 'سريع', 'lambat': 'بطيء',
+  /* uang */
+  'uang': 'مال', 'harga': 'سعر', 'harganya': 'سعره', 'berapa harga': 'كم سعر', 'berapa harganya': 'كم سعره',
+  'murah': 'رخيص', 'mahal': 'غالي', 'kembalian': 'باقي', 'riyal': 'ريال', 'rupiah': 'روبية',
+  'kartu': 'بطاقة', 'tunai': 'نقدا', 'gratis': 'مجاني',
+  /* sapaan & umum */
+  'ya': 'نعم', 'tidak': 'لا', 'terima kasih': 'شكرا', 'maaf': 'عفوا', 'permisi': 'لو سمحت',
+  'halo': 'مرحبا', 'selamat pagi': 'صباح الخير', 'selamat malam': 'مساء الخير', 'sampai jumpa': 'إلى اللقاء',
+  'nama': 'اسم', 'ada': 'يوجد', 'tidak ada': 'لا يوجد', 'besar': 'كبير', 'kecil': 'صغير', 'baru': 'جديد',
+  'lama': 'قديم', 'panas': 'حار', 'dingin': 'بارد', 'bersih': 'نظيف', 'kotor': 'وسخ', 'baik': 'جيد',
+  'buruk': 'سيئ', 'penting': 'مهم', 'aman': 'آمن', 'bahaya': 'خطر', 'banyak': 'كثير', 'sedikit': 'قليل',
+  'semua': 'كل', 'sendiri': 'وحدي', 'bersama': 'معا', 'teman': 'صديق', 'keluarga': 'عائلة',
+  'suami': 'زوج', 'istri': 'زوجة', 'anak': 'طفل', 'orang': 'شخص', 'jemaah': 'حاج', 'muslim': 'مسلم',
+  'perempuan': 'نساء', 'laki-laki': 'رجال',
+  /* ibadah */
+  'doa': 'دعاء', 'dzikir': 'ذكر', 'shalat': 'صلاة', 'salat': 'صلاة', 'wudu': 'وضوء', 'wudhu': 'وضوء',
+  'ihram': 'إحرام', 'tawaf': 'طواف', 'sai': 'سعي', "sa'i": 'سعي', 'umrah': 'عمرة', 'umroh': 'عمرة',
+  'haji': 'حج', 'zamzam': 'زمزم', "al-qur'an": 'قرآن', 'quran': 'قرآن', 'rakaat': 'ركعة',
+  /* barang */
+  'tas': 'حقيبة', 'koper': 'حقيبة سفر', 'paspor': 'جواز سفر', 'visa': 'تأشيرة', 'tiket': 'تذكرة',
+  'kunci': 'مفتاح', 'telepon': 'هاتف', 'handphone': 'جوال', 'charger': 'شاحن', 'kacamata': 'نظارة',
+  'sepatu': 'حذاء', 'sandal': 'صندل', 'baju': 'ملابس', 'celana': 'بنطال', 'topi': 'قبعة',
+  'payung': 'مظلة', 'buku': 'كتاب', 'pena': 'قلم', 'kursi': 'كرسي', 'meja': 'طاولة', 'lampu': 'مصباح',
+  /* kata sambung */
+  'ke': 'إلى', 'dari': 'من', 'di': 'في', 'dengan': 'مع', 'tanpa': 'بدون', 'untuk': 'ل', 'dan': 'و',
+  'atau': 'أو', 'tapi': 'لكن', 'karena': 'لأن', 'jika': 'إذا',
+};
 
 /* ---------- Suara (TTS perangkat) ---------- */
 interface SpeakOpts {
@@ -623,6 +703,7 @@ interface Hotspot {
 let renderer: any = null;
 let scene: any = null;
 let camera: any = null;
+let sceneCanvas: HTMLCanvasElement | null = null;
 let threeReady = false;
 let spin = false;
 let theta = 0.45;
@@ -637,6 +718,8 @@ let sceneHemi: any = null;
 let skyDayTex: any = null;
 let skyNightTex: any = null;
 let sceneLamps: any[] = [];
+let marbleTex: any = null;
+let sceneLabels: Array<{ el: HTMLButtonElement; pos: any; hot: Hotspot }> = [];
 let plazaMat: any = null;
 let matafMat: any = null;
 let corridorMat: any = null;
@@ -673,8 +756,60 @@ const HOTSPOTS: Hotspot[] = [
   { id: 'zamzam', x: 3, y: 0.8, z: -3, t: 'Air Zamzam', d: 'Minum air Zamzam setelah tawaf dan berdoa.' },
 ];
 
+/* Label informasi mengambang di dalam tampilan 3D (HTML overlay yang
+ * mengikuti posisi 3D). Titik jangkar di atas objek supaya label tidak
+ * menutupi Ka'bah. Klik label = tampilkan penjelasannya. */
+const LABEL_ANCHOR: Record<string, [number, number, number]> = {
+  kabab: [0, 4.5, 0],
+  mataf: [4.5, 1.9, 3],
+  maqam: [-4.3, 3.1, 3.0],
+  safa: [-7, 2.9, -5.2],
+  marwah: [7, 2.9, -5.2],
+  zamzam: [3, 2.4, -3],
+};
+function buildSceneLabels(): void {
+  const box = $('#sceneLabels');
+  box.innerHTML = '';
+  sceneLabels = [];
+  HOTSPOTS.forEach((h) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'scene-label';
+    b.textContent = h.t;
+    b.addEventListener('click', () => {
+      showHot(h);
+      sceneLabels.forEach((l) => l.el.classList.toggle('active', l.hot === h));
+    });
+    box.appendChild(b);
+    const a = LABEL_ANCHOR[h.id] || [h.x, h.y + 1, h.z];
+    sceneLabels.push({ el: b, pos: new THREE.Vector3(a[0] as number, a[1] as number, a[2] as number), hot: h });
+  });
+}
+
+function updateSceneLabels(): void {
+  if (!sceneLabels.length || !camera || !sceneCanvas) return;
+  const w = sceneCanvas.clientWidth;
+  const h = sceneCanvas.clientHeight;
+  const v = new THREE.Vector3();
+  sceneLabels.forEach((l) => {
+    v.copy(l.pos).project(camera);
+    if (v.z > 1 || v.z < -1) {
+      l.el.style.display = 'none';
+      return;
+    }
+    l.el.style.display = '';
+    /* Jepit posisi di dalam canvas supaya label tidak pernah terpotong
+     * di tepi atas/bawah/kiri/kanan saat kamera diputar atau di-zoom. */
+    const x = Math.max(70, Math.min(w - 70, (v.x * 0.5 + 0.5) * w));
+    const y = Math.max(20, Math.min(h - 20, (-v.y * 0.5 + 0.5) * h));
+    l.el.style.left = x.toFixed(1) + 'px';
+    l.el.style.top = y.toFixed(1) + 'px';
+  });
+}
+
 function showHot(h: Hotspot): void {
   $('#infoPanel').innerHTML = '<b>' + h.t + '</b><br>' + h.d;
+  sceneLabels.forEach((l) => l.el.classList.toggle('active', l.hot === h));
 }
 
 function init3D(): void {
@@ -685,12 +820,91 @@ function init3D(): void {
     return;
   }
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  sceneCanvas = canvas;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(canvas.clientWidth, 460, false);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+  /* Tone mapping filmik (ACES) supaya cahaya, emas, dan kiswah hitam
+   * terlihat seperti foto — bukan seperti kartun yang terlalu terang. */
+  if (THREE.ACESFilmicToneMapping) {
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+  }
   scene = new THREE.Scene();
+  /* Environment map prosedural (langit + matahari + lantai hangat) supaya
+   * emas dan marmer memantul natural. Dibangun sekali dari scene kecil. */
+  try {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    const envSky = new THREE.Mesh(
+      new THREE.SphereGeometry(50, 16, 12),
+      new THREE.MeshBasicMaterial({ side: THREE.BackSide, color: 0x9db8d6 }),
+    );
+    envScene.add(envSky);
+    const envSun = new THREE.Mesh(
+      new THREE.PlaneGeometry(18, 18),
+      new THREE.MeshBasicMaterial({ color: 0xffe9b0 }),
+    );
+    envSun.position.set(12, 20, 6);
+    envSun.lookAt(0, 0, 0);
+    envScene.add(envSun);
+    const envFloor = new THREE.Mesh(
+      new THREE.CircleGeometry(48, 24),
+      new THREE.MeshBasicMaterial({ color: 0x8a7a5c }),
+    );
+    envFloor.rotation.x = -Math.PI / 2;
+    envFloor.position.y = -2;
+    envScene.add(envFloor);
+    const envTex = pmrem.fromScene(envScene, 0.04);
+    scene.environment = envTex.texture;
+    pmrem.dispose();
+  } catch {
+    /* tanpa environment map pun scene tetap jalan */
+  }
+  /* Tekstur marmer prosedural resolusi tinggi (urat + bintik halus). */
+  const makeMarbleTexture = (base: string, vein: string): any => {
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = 1024;
+    const g = c.getContext('2d') as CanvasRenderingContext2D;
+    g.fillStyle = base;
+    g.fillRect(0, 0, 1024, 1024);
+    let seed = 7;
+    const rnd = (): number => {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    };
+    /* urat marmer: garis bergelombang tipis */
+    for (let i = 0; i < 34; i++) {
+      g.strokeStyle = vein;
+      g.globalAlpha = 0.05 + rnd() * 0.1;
+      g.lineWidth = 0.8 + rnd() * 2.2;
+      g.beginPath();
+      let x = rnd() * 1024;
+      let y = rnd() * 1024;
+      g.moveTo(x, y);
+      for (let s = 0; s < 6; s++) {
+        x += (rnd() - 0.5) * 320;
+        y += (rnd() - 0.5) * 320;
+        g.quadraticCurveTo(x + (rnd() - 0.5) * 120, y + (rnd() - 0.5) * 120, x, y);
+      }
+      g.stroke();
+    }
+    /* bintik halus */
+    g.globalAlpha = 0.05;
+    for (let i = 0; i < 2600; i++) {
+      g.fillStyle = rnd() > 0.5 ? '#ffffff' : '#8a7a5c';
+      g.fillRect(rnd() * 1024, rnd() * 1024, 1.6, 1.6);
+    }
+    g.globalAlpha = 1;
+    const tex = new THREE.CanvasTexture(c);
+    if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    return tex;
+  };
+  marbleTex = makeMarbleTexture('#f2ead6', '#b8a888');
   /* langit senja yang lebih dalam (tidak pucat): biru dalam di atas, jingga hangat di horizon */
   skyDayTex = ((): any => {
     const c = document.createElement('canvas');
@@ -704,7 +918,9 @@ function init3D(): void {
     grad.addColorStop(1, '#c96a2e');
     g.fillStyle = grad;
     g.fillRect(0, 0, 4, 512);
-    return new THREE.CanvasTexture(c);
+    const tex = new THREE.CanvasTexture(c);
+    if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+    return tex;
   })();
   /* langit malam: biru gelap + bintang samar + bulan */
   skyNightTex = ((): any => {
@@ -746,7 +962,9 @@ function init3D(): void {
     g.beginPath();
     g.arc(830, 110, 26, 0, Math.PI * 2);
     g.fill();
-    return new THREE.CanvasTexture(c);
+    const tex = new THREE.CanvasTexture(c);
+    if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+    return tex;
   })();
   scene.background = skyDayTex;
   scene.fog = new THREE.Fog(0xc97a45, 30, 60);
@@ -788,7 +1006,7 @@ function init3D(): void {
   const gold = (rough?: number): any =>
     new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.85, roughness: rough == null ? 0.3 : rough });
   const marble = (c?: number): any =>
-    new THREE.MeshStandardMaterial({ color: c || 0xe9e4d6, roughness: 0.85, metalness: 0.02 });
+    new THREE.MeshStandardMaterial({ map: marbleTex || null, color: c || 0xe9e4d6, roughness: 0.85, metalness: 0.02 });
   const M = (geo: any, mat: any, x: number, y: number, z: number): any => {
     const m = new THREE.Mesh(geo, mat);
     m.position.set(x, y, z);
@@ -823,30 +1041,43 @@ function init3D(): void {
   }
 
   /* --- Ka'bah: kiswah hitam berkilau halus --- */
+  /* Sabuk emas (hizam) resolusi tinggi 2048×256 supaya kaligrafi tajam. */
   const kiswahTex = ((): any => {
     const c = document.createElement('canvas');
-    c.width = 1024;
-    c.height = 128;
+    c.width = 2048;
+    c.height = 256;
     const g = c.getContext('2d') as CanvasRenderingContext2D;
-    const grad = g.createLinearGradient(0, 0, 0, 128);
+    const grad = g.createLinearGradient(0, 0, 0, 256);
     grad.addColorStop(0, '#e8c85c');
     grad.addColorStop(0.25, '#c9a227');
     grad.addColorStop(0.75, '#a8821c');
     grad.addColorStop(1, '#d9b978');
     g.fillStyle = grad;
-    g.fillRect(0, 0, 1024, 128);
+    g.fillRect(0, 0, 2048, 256);
+    /* anyaman kain halus */
+    g.strokeStyle = 'rgba(120,90,20,.12)';
+    g.lineWidth = 1;
+    for (let x = 0; x < 2048; x += 8) {
+      g.beginPath();
+      g.moveTo(x, 0);
+      g.lineTo(x, 256);
+      g.stroke();
+    }
     g.strokeStyle = 'rgba(122,92,16,.85)';
-    g.lineWidth = 4;
-    g.strokeRect(6, 6, 1012, 116);
+    g.lineWidth = 8;
+    g.strokeRect(12, 12, 2024, 232);
     g.strokeStyle = 'rgba(255,240,190,.6)';
-    g.lineWidth = 2;
-    g.strokeRect(14, 14, 996, 100);
+    g.lineWidth = 4;
+    g.strokeRect(28, 28, 1992, 200);
     g.fillStyle = '#6d5310';
-    g.font = 'bold 54px "Traditional Arabic", serif';
+    g.font = 'bold 108px "Traditional Arabic", serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    for (let i = 0; i < 4; i++) g.fillText('الله أكبر', 128 + i * 256, 66);
-    return new THREE.CanvasTexture(c);
+    for (let i = 0; i < 4; i++) g.fillText('الله أكبر', 256 + i * 512, 132);
+    const tex = new THREE.CanvasTexture(c);
+    if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    return tex;
   })();
   const kabah = new THREE.Group();
   /* kiswah hitam pekat: kain kasar yang hampir tidak memantulkan cahaya,
@@ -999,6 +1230,7 @@ function init3D(): void {
     scene.add(halo);
     s.userData.halo = halo;
   });
+  buildSceneLabels();
   const ray = new THREE.Raycaster();
   const mouse = new THREE.Vector2();
   let dragging = false;
@@ -1066,6 +1298,7 @@ function init3D(): void {
     });
     camera.position.set(dist * Math.sin(phi) * Math.sin(theta), dist * Math.cos(phi), dist * Math.sin(phi) * Math.cos(theta));
     camera.lookAt(0, 2.0, 0);
+    updateSceneLabels();
     renderer.render(scene, camera);
   };
   loop();
@@ -1091,10 +1324,62 @@ interface TranslateResult {
   note: string;
 }
 
+/* Terjemah kata-per-kata dengan longest-match (kunci DICT 1-3 kata).
+ * Mengembalikan teks Arab dan daftar kata yang tidak ada di kamus. */
+function translateWords(text: string): { ar: string; unknown: string[] } {
+  const clean = text
+    .trim()
+    .toLowerCase()
+    .replace(/[؟?!.,;:،()"]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!clean) return { ar: '', unknown: [] };
+  const words = clean.split(' ');
+  const out: string[] = [];
+  const unknown: string[] = [];
+  let i = 0;
+  while (i < words.length) {
+    let matched = false;
+    for (let len = 3; len >= 1; len--) {
+      if (i + len > words.length) continue;
+      const key = words.slice(i, i + len).join(' ');
+      const hit = DICT[key];
+      if (hit) {
+        out.push(hit);
+        i += len;
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) {
+      out.push('[' + words[i] + ']');
+      unknown.push(words[i] as string);
+      i++;
+    }
+  }
+  return { ar: out.join(' '), unknown };
+}
+
+/* Frasa terdekat dari buku frasa untuk disarankan bila ada kata yang hilang. */
+function nearestPhrase(text: string): string {
+  const words = text.toLowerCase().split(/\s+/);
+  let best: Phrase | null = null;
+  let bestScore = 0;
+  PHRASES.forEach((p) => {
+    const idWords = p.id.toLowerCase().split(/\s+/);
+    const score = words.filter((w) => w.length > 2 && idWords.some((iw) => iw.indexOf(w) === 0 || w.indexOf(iw.replace(/[?.]/g, '')) === 0)).length;
+    if (score > bestScore) {
+      bestScore = score;
+      best = p;
+    }
+  });
+  return best ? 'Coba frasa terdekat: "' + (best as Phrase).id + '" — ' + (best as Phrase).ar : '';
+}
+
 function translateFree(text: string, dir: string): TranslateResult {
-  const key = text.trim().toLowerCase();
+  const key = text.trim().toLowerCase().replace(/[?.!]+$/, '');
   const hit = PHRASES.find(
-    (p) => p.id.toLowerCase() === key || p.id.toLowerCase().includes(key) || key.includes(p.id.toLowerCase().replace(/[?.]/g, '')),
+    (p) => p.id.toLowerCase().replace(/[?.!]+$/, '') === key || p.id.toLowerCase().includes(key) || key.includes(p.id.toLowerCase().replace(/[?.]/g, '')),
   );
   if (hit) {
     return dir === 'id-ar'
@@ -1102,17 +1387,50 @@ function translateFree(text: string, dir: string): TranslateResult {
       : { ar: hit.id, la: '', note: 'Ditemukan di buku frasa bawaan (offline).' };
   }
   if (dir === 'id-ar') {
-    const words = key.split(/\s+/).map((w) => DICT[w] || '[' + w + ']');
-    return {
-      ar: words.join(' '),
-      la: '',
-      note: 'Terjemahan kata-per-kata dari kamus bawaan. Kata dalam [ ] belum ada di kamus — coba frasa di bawah, atau gunakan layanan online bila ada internet.',
-    };
+    /* Pola kalimat umum jemaah — dicek sebelum kata-per-kata. */
+    const patterns: Array<[RegExp, (t: { ar: string; unknown: string[] }) => string]> = [
+      [/^(?:saya |aku )?(?:mau|ingin) ke (.+)$/, (t) => 'أريد الذهاب إلى ' + t.ar],
+      [/^(?:saya |aku )?butuh (.+)$/, (t) => 'أحتاج إلى ' + t.ar],
+      [/^di mana (.+)$/, (t) => 'أين ' + t.ar + '؟'],
+      [/^berapa (?:harga|harganya) (.+)$/, (t) => 'كم سعر ' + t.ar + '؟'],
+      [/^tolong (.+)$/, (t) => 'من فضلك ' + t.ar],
+      [/^(?:saya |aku )?tersesat/, () => 'أنا ضائع، من فضلك ساعدني'],
+      [/^(?:saya |aku )?(?:mau|ingin) (.+)$/, (t) => 'أريد ' + t.ar],
+    ];
+    for (const [re, build] of patterns) {
+      const m = key.match(re);
+      if (m) {
+        const slot = m[1] === undefined ? '' : m[1];
+        const t = slot ? translateWords(slot) : { ar: '', unknown: [] as string[] };
+        const note =
+          t.unknown.length === 0
+            ? 'Terjemahan offline dari kamus bawaan (pola kalimat umum).'
+            : 'Kata yang belum ada di kamus: ' + t.unknown.join(', ') + '. ' + nearestPhrase(text);
+        return { ar: build(t), la: '', note };
+      }
+    }
+    const t = translateWords(key);
+    const note =
+      t.unknown.length === 0
+        ? 'Terjemahan offline dari kamus bawaan.'
+        : 'Kata yang belum ada di kamus: ' + t.unknown.join(', ') + '. Kata itu ditampilkan dalam [tanda kurung]. ' + nearestPhrase(text);
+    return { ar: t.ar, la: '', note };
   }
+  /* Arab → Indonesia: balikkan kamus kata-per-kata untuk kata yang dikenal. */
+  const rev: Record<string, string> = {};
+  Object.keys(DICT).forEach((k) => {
+    if (!rev[DICT[k] as string]) rev[DICT[k] as string] = k;
+  });
+  const words = text.trim().split(/\s+/);
+  const out = words.map((w) => rev[w.replace(/[؟?!.,;:،]+/g, '')] || '[' + w + ']');
+  const unknown = words.filter((w) => !rev[w.replace(/[؟?!.,;:،]+/g, '')]);
   return {
-    ar: text,
+    ar: out.join(' '),
     la: '',
-    note: 'Terjemahan Arab → Indonesia memakai kamus bawaan yang terbatas. Coba frasa di bawah, atau gunakan layanan online bila ada internet.',
+    note:
+      unknown.length === 0
+        ? 'Terjemahan offline dari kamus bawaan.'
+        : 'Kata yang belum ada di kamus: ' + unknown.join(', ') + '. Coba frasa di bawah, atau gunakan layanan online bila ada internet.',
   };
 }
 
