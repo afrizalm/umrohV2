@@ -84,10 +84,10 @@
         <p class="counter-sub">Mengelilingi Ka'bah — 7 putaran</p>
         <div class="ring-wrap">
           <svg viewBox="0 0 128 128" aria-hidden="true"><circle class="ring-track" cx="64" cy="64" r="52"></circle><circle class="ring-fill" id="ring-tawaf" cx="64" cy="64" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"></circle></svg>
-          <div class="ring-num"><b id="c-tawaf">0</b><span>dari 7 putaran</span></div>
+          <div class="ring-num"><b id="c-tawaf">0</b><span>/ 7 putaran</span></div>
         </div>
         <div class="dots" id="dots-tawaf" aria-label="Putaran tawaf"></div>
-        <div class="counter-btns"><button class="btn ghost small" data-count="tawaf" data-d="-1">− Kurang</button><button class="btn small" data-count="tawaf" data-d="1">+ Tambah putaran</button><button class="btn ghost small" data-count="tawaf" data-d="0">Reset</button></div>
+        <div class="counter-btns"><button class="icon-btn ghost" data-count="tawaf" data-d="-1" aria-label="Kurangi tawaf">−</button><button class="icon-btn gold" data-count="tawaf" data-d="1" aria-label="Tambah putaran tawaf">+</button><button class="btn ghost small counter-reset" data-count="tawaf" data-d="0">Reset</button></div>
         <p class="counter-done" id="done-tawaf"></p>
       </div>
       <div class="counter-card">
@@ -95,21 +95,21 @@
         <p class="counter-sub">Safa – Marwah — 7 kali</p>
         <div class="ring-wrap">
           <svg viewBox="0 0 128 128" aria-hidden="true"><circle class="ring-track" cx="64" cy="64" r="52"></circle><circle class="ring-fill" id="ring-sai" cx="64" cy="64" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"></circle></svg>
-          <div class="ring-num"><b id="c-sai">0</b><span>dari 7 kali</span></div>
+          <div class="ring-num"><b id="c-sai">0</b><span>/ 7 kali</span></div>
         </div>
         <div class="dots" id="dots-sai" aria-label="Kali sa'i"></div>
-        <div class="counter-btns"><button class="btn ghost small" data-count="sai" data-d="-1">− Kurang</button><button class="btn small" data-count="sai" data-d="1">+ Tambah</button><button class="btn ghost small" data-count="sai" data-d="0">Reset</button></div>
+        <div class="counter-btns"><button class="icon-btn ghost" data-count="sai" data-d="-1" aria-label="Kurangi sa'i">−</button><button class="icon-btn gold" data-count="sai" data-d="1" aria-label="Tambah sa'i">+</button><button class="btn ghost small counter-reset" data-count="sai" data-d="0">Reset</button></div>
         <p class="counter-done" id="done-sai"></p>
       </div>
       <div class="counter-card">
         <h4>📿 Tasbih</h4>
-        <p class="counter-sub">Dzikir — target 33 per putaran</p>
+        <p class="counter-sub">Dzikir — target 33</p>
         <div class="ring-wrap">
           <svg viewBox="0 0 128 128" aria-hidden="true"><circle class="ring-track" cx="64" cy="64" r="52"></circle><circle class="ring-fill" id="ring-tasbih" cx="64" cy="64" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"></circle></svg>
-          <div class="ring-num"><b id="c-tasbih">0</b><span>tasbih</span></div>
+          <div class="ring-num"><b id="c-tasbih">0</b><span>/ 33 tasbih</span></div>
         </div>
         <div class="dots" id="dots-tasbih" aria-label="Rangkaian tasbih 33"></div>
-        <div class="counter-btns"><button class="btn ghost small" data-count="tasbih" data-d="-1">− Kurang</button><button class="btn small" data-count="tasbih" data-d="1">+ Tasbih</button><button class="btn ghost small" data-count="tasbih" data-d="0">Reset</button></div>
+        <div class="counter-btns"><button class="icon-btn ghost" data-count="tasbih" data-d="-1" aria-label="Kurangi tasbih">−</button><button class="icon-btn gold" data-count="tasbih" data-d="1" aria-label="Tambah tasbih">+</button><button class="btn ghost small counter-reset" data-count="tasbih" data-d="0">Reset</button></div>
         <p class="counter-done" id="done-tasbih"></p>
       </div>
     </div>
@@ -118,10 +118,13 @@
   <section id="tab-tigaD" class="card" hidden>
     <h2>Panduan Visual 3D</h2>
     <p class="small">Seret untuk memutar, gunakan roda mouse / tombol untuk zoom. Ketuk titik di 3D atau tombol di bawah untuk melihat penjelasannya. 3D dibuat dengan Three.js yang tersimpan lokal di aplikasi — tanpa CDN, jadi tetap bisa dibuka offline.</p>
-    <canvas id="scene" width="900" height="460" aria-label="Panduan 3D Ka'bah, Mataf, dan Sa'i"></canvas>
+    <div class="scene-wrap">
+      <canvas id="scene" width="900" height="460" aria-label="Panduan 3D Ka'bah, Mataf, dan Sa'i"></canvas>
+      <div id="sceneLabels" aria-hidden="false"></div>
+    </div>
     <div class="toolbar">
-      <button class="btn small" id="zoomIn">＋ Zoom</button>
-      <button class="btn ghost small" id="zoomOut">－ Zoom</button>
+      <button class="icon-btn gold" id="zoomIn" aria-label="Perbesar tampilan 3D">+</button>
+      <button class="icon-btn ghost" id="zoomOut" aria-label="Perkecil tampilan 3D">−</button>
       <button class="btn ghost small" id="spinToggle">⟳ Putar otomatis: mati</button>
       <button class="btn ghost small" data-view="kabab">Ka'bah / Mataf</button>
       <button class="btn ghost small" data-view="sai">Jalur Sa'i</button>
