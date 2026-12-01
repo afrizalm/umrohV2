@@ -1,0 +1,1 @@
+{"compilerOptions":{"declaration":false,"esModuleInterop":true,"forceConsistentCasingInFileNames":true,"lib":["ES2022","DOM","DOM.Iterable"],"module":"ES2022","moduleResolution":"bundler","noUncheckedIndexedAccess":true,"outDir":"dist/public","rootDir":"src/client","skipLibCheck":true,"sourceMap":false,"strict":true,"target":"ES2022"},"include":["src/client/app.ts"]}
