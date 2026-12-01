@@ -34,7 +34,8 @@ const DEFAULT_STATE = {
   counters: { tawaf: 0, sai: 0, tasbih: 0 },
   checklist: {},
   journal: [],
-  trHistory: []
+  trHistory: [],
+  theme: 'light'
 };
 
 function clone(x) { return JSON.parse(JSON.stringify(x)); }
@@ -51,7 +52,8 @@ function getState() {
       counters: { ...DEFAULT_STATE.counters, ...(parsed.counters || {}) },
       checklist: parsed.checklist || {},
       journal: Array.isArray(parsed.journal) ? parsed.journal : [],
-      trHistory: Array.isArray(parsed.trHistory) ? parsed.trHistory : [] };
+      trHistory: Array.isArray(parsed.trHistory) ? parsed.trHistory : [],
+      theme: parsed.theme === 'dark' ? 'dark' : 'light' };
   } catch { return clone(DEFAULT_STATE); }
 }
 
@@ -102,6 +104,10 @@ function validateState(input) {
   if (input.checklist !== undefined) {
     if (!isBoolMap(input.checklist)) return 'checklist harus berisi true/false';
     out.checklist = input.checklist;
+  }
+  if (input.theme !== undefined) {
+    if (input.theme !== 'light' && input.theme !== 'dark') return 'theme harus light atau dark';
+    out.theme = input.theme;
   }
   if (input.journal !== undefined) {
     if (!Array.isArray(input.journal) || input.journal.length > 500) return 'journal harus array maks 500 entri';
