@@ -1,0 +1,1 @@
+{"description":"Aplikasi Umroh Pasangan — panduan umroh untuk suami-istri selaras buku Tuntunan Manasik Haji dan Umrah 1447 H / 2026 M, dengan backend Node.js + SQLite dan PWA offline.","engines":{"node":">=22.5"},"license":"MIT","main":"server.js","name":"umroh-pasangan","scripts":{"start":"node server.js"},"version":"1.0.0"}
