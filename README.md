@@ -1,23 +1,55 @@
-# Aplikasi Umroh Pasangan
+# Aplikasi Umroh Pasangan — TypeScript
 
-Panduan umroh untuk pasangan suami-istri: 6 tahapan, kumpulan doa (Arab, Latin, dan arti Bahasa Indonesia), panduan visual 3D Ka'bah / Mataf / Sa'i, penghitung Tawaf–Sa'i–tasbih, checklist perlengkapan, jurnal berdua, dan penerjemah Indonesia ⇄ Arab. Progres suami dan istri terpisah, tetapi tersimpan bersama di satu server sehingga tersinkron antar perangkat.
+Port TypeScript dari Aplikasi Umroh Pasangan versi space: panduan umroh untuk pasangan suami-istri (6 tahapan, kumpulan doa Arab + Latin + arti Bahasa Indonesia, panduan visual 3D Ka'bah / Mataf / Sa'i, penghitung Tawaf–Sa'i–tasbih, checklist perlengkapan, jurnal berdua, dan penerjemah Indonesia ⇄ Arab). Progres suami dan istri terpisah, tetapi tersimpan bersama di satu server sehingga tersinkron antar perangkat.
 
 Panduan selaras buku **"Meraih Haji Mabrur — Tuntunan Manasik Haji dan Umrah" 1447 H / 2026 M**, Bab III A Umrah: syarat umroh 5, rukun umroh 5 (niat ihram, tawaf, sa'i, cukur, tertib), wajib umroh 1 (ihram dari miqat), miqat Gelombang I Bi'r Ali dan Gelombang II.
 
-> Ini adalah versi SPACE (bukan versi Docker).
+> **Catatan jujur:** ini adalah port TypeScript yang ditulis ulang dari aplikasi space, bukan salinan langsung source space-nya. Source aplikasi di space tidak bisa diambil atau disalin langsung, jadi kode TypeScript di repo ini dibuat ulang dengan fitur yang sama seperti versi space v7. Versi JavaScript-nya ada di repo `umrohV2` (branch `main`).
 
 ## Cara menjalankan
 
-Syarat: **Node.js 22.5 atau lebih baru** (backend memakai modul bawaan `node:sqlite`, tanpa dependensi eksternal — tidak perlu `npm install`).
+Syarat: **Node.js 22.5 atau lebih baru** dan **npm** (backend memakai modul bawaan `node:sqlite`, tanpa dependensi runtime eksternal).
 
 ```bash
+npm install
+npm run build
 npm start
 ```
 
 Lalu buka <http://localhost:3000> di browser.
 
+- `npm run build` mengompilasi TypeScript dengan `tsc` (strict) ke `dist/` dan menyalin aset frontend ke `dist/public/`.
+- `npm start` menjalankan build lalu `node dist/server.js`.
+- `npm run dev` menjalankan `tsc --watch` untuk server (kompilasi ulang otomatis saat kode berubah).
 - Port bisa diubah dengan variabel lingkungan `PORT`, misalnya `PORT=8080 npm start`.
 - Data tersimpan di SQLite pada `data/umroh.db` (dibuat otomatis saat pertama dijalankan).
+
+## Struktur repo
+
+```
+umrohV2-ts/
+├── src/
+│   ├── server.ts        # Backend Node.js (modul bawaan saja) + SQLite
+│   └── client/
+│       └── app.ts       # Logika frontend: tahapan, 3D, sinkronisasi, terjemah
+├── public/
+│   ├── index.html       # Tampilan aplikasi
+│   ├── styles.css
+│   ├── three.min.js     # Three.js lokal (tanpa CDN)
+│   ├── manifest.json    # PWA
+│   ├── sw.js            # Service worker (cache offline)
+│   ├── icon.svg
+│   ├── icon-192.png
+│   └── icon-512.png
+├── dist/                # Hasil build (tidak masuk git)
+├── data/                # Dibuat otomatis; berisi umroh.db (tidak masuk git)
+├── tsconfig.json        # Server: strict, CommonJS, outDir dist
+├── tsconfig.client.json # Client: strict, DOM, outDir dist/public
+├── package.json
+├── .gitignore
+├── LICENSE              # MIT
+└── README.md
+```
 
 ## Fitur
 
@@ -55,39 +87,6 @@ cp data/umroh.db umroh-backup-$(date +%Y%m%d).db
 ```
 
 Untuk memulihkan, letakkan kembali file tersebut sebagai `data/umroh.db` lalu jalankan server seperti biasa. Folder `data/` tidak ikut masuk ke git (lihat `.gitignore`).
-
-## Cara update
-
-1. Ambil perubahan terbaru dari repo ini (`git pull`).
-2. Hentikan server yang sedang berjalan, lalu jalankan lagi:
-
-   ```bash
-   npm start
-   ```
-
-3. Data di `data/umroh.db` tidak tertimpa oleh update kode — tetapi tetap buat backup (lihat di atas) sebelum update besar.
-
-## Struktur repo
-
-```
-umrohV2/
-├── server.js          # Backend Node.js (modul bawaan saja) + SQLite
-├── package.json       # npm start -> node server.js
-├── public/
-│   ├── index.html     # Tampilan aplikasi
-│   ├── app.js         # Logika frontend: tahapan, 3D, sinkronisasi, terjemah
-│   ├── styles.css
-│   ├── three.min.js   # Three.js lokal (tanpa CDN)
-│   ├── manifest.json  # PWA
-│   ├── sw.js          # Service worker (cache offline)
-│   ├── icon.svg
-│   ├── icon-192.png
-│   └── icon-512.png
-├── data/              # Dibuat otomatis; berisi umroh.db (tidak masuk git)
-├── .gitignore
-├── LICENSE            # MIT
-└── README.md
-```
 
 ## Lisensi
 
