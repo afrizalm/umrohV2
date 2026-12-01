@@ -3,8 +3,22 @@
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const STORE = 'umrohPasanganV1';
-let state = JSON.parse(localStorage.getItem(STORE) || 'null') || {version:0,updated_at:null,names:{suami:'',istri:''},progress:{suami:{},istri:{}},counters:{tawaf:0,sai:0,tasbih:0},checklist:{},journal:[],trHistory:[]};
+let state = JSON.parse(localStorage.getItem(STORE) || 'null') || {version:0,updated_at:null,names:{suami:'',istri:''},progress:{suami:{},istri:{}},counters:{tawaf:0,sai:0,tasbih:0},checklist:{},journal:[],trHistory:[],theme:'light'};
 if (typeof state.version !== 'number') state.version = 0;
+if (state.theme !== 'dark' && state.theme !== 'light') state.theme = 'light';
+
+/* ---------- Tema gelap / terang ---------- */
+function applyTheme(){
+  document.documentElement.dataset.theme = state.theme;
+  const btn = document.querySelector('#themeToggle');
+  if (btn) {
+    btn.textContent = state.theme === 'dark' ? '☀️ Mode Terang' : '🌙 Mode Gelap';
+    btn.setAttribute('aria-label', state.theme === 'dark' ? 'Ganti ke tema terang' : 'Ganti ke tema gelap');
+  }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', state.theme === 'dark' ? '#0a4a36' : '#0e6b4f');
+}
+function toggleTheme(){ state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); save(); }
 /* ---------- Sinkronisasi ke server (state bersama) ---------- */
 let syncTimer = null, syncing = false, lastSyncOk = null, lastSyncText = 'belum tersinkron';
 function updateSyncUI(){
@@ -52,10 +66,9 @@ async function pollServer(){
       // Konflik: data server terbaru yang dipakai.
       state = server;
       localStorage.setItem(STORE, JSON.stringify(state));
+      applyTheme();
       renderNames(); renderProgress(); renderStages(); renderDoa(); renderChecklist(); renderJournal(); renderHistory();
-      document.querySelector('#c-tawaf').textContent = state.counters.tawaf+' / 7';
-      document.querySelector('#c-sai').textContent = state.counters.sai+' / 7';
-      document.querySelector('#c-tasbih').textContent = state.counters.tasbih;
+      updateCounterUI();
       lastSyncOk = true; lastSyncText = 'diperbarui dari perangkat lain';
     } else { lastSyncOk = true; }
   } catch(e) { lastSyncOk = false; }
@@ -99,18 +112,155 @@ const PHRASES = [
  {id:'Maaf, permisi.',ar:'عَفْوًا، لَوْ سَمَحْتَ',la:'‘Afwan, law samahta'},
  {id:'Di mana tempat wudu?',ar:'أَيْنَ مَكَانُ الْوُضُوءِ؟',la:'Ayna makan al-wudu’?'}
 ];
-const CHECK_ITEMS = ['Pakaian ihram (suami)','Pakaian ihram (istri)','Paspor & visa','Buku manasik / aplikasi ini (offline)','Obat pribadi','Sajadah & tas kecil','Air minum & kurma','Sandal cadangan','Dokumen hotel & travel','Uang tunai / kartu'];
+/* Checklist persiapan umrah pasangan — dikelompokkan. Setiap item punya id
+ * stabil; item "both" dicentang per orang (kunci "id:suami" / "id:istri"),
+ * item khusus suami/istri hanya untuk orang tersebut. Isi selaras dengan
+ * panduan buku 1447 H / 2026 M dan tidak menambah rukun/syarat baru. */
+const CHECK_GROUPS = [
+  { title: '📄 Dokumen & Administrasi', items: [
+    { id: 'dok-pasport', label: 'Paspor (masa berlaku min. 6 bulan)', who: 'both' },
+    { id: 'dok-visa', label: 'Visa umrah', who: 'both' },
+    { id: 'dok-tiket', label: 'Tiket pesawat pergi–pulang', who: 'both' },
+    { id: 'dok-hotel', label: 'Bukti booking hotel & paket travel', who: 'both' },
+    { id: 'dok-ktp', label: 'KTP & Kartu Keluarga (asli + fotokopi)', who: 'both' },
+    { id: 'dok-foto', label: 'Pas foto & fotokopi dokumen penting', who: 'both' },
+    { id: 'dok-asuransi', label: 'Asuransi perjalanan', who: 'both' },
+    { id: 'dok-uang', label: 'Uang tunai (Riyal) & kartu ATM/debit', who: 'both' },
+    { id: 'dok-vaksin', label: 'Buku / sertifikat vaksin bila diperlukan', who: 'both' }
+  ]},
+  { title: '🕋 Pakaian Ihram — Suami', items: [
+    { id: 'ihram-suami-kain', label: 'Kain ihram (2 set)', who: 'suami' },
+    { id: 'ihram-suami-sabuk', label: 'Sabuk / ikat pinggang ihram', who: 'suami' },
+    { id: 'ihram-suami-sandal', label: 'Sandal ihram (tidak menutup mata kaki)', who: 'suami' },
+    { id: 'ihram-suami-harian', label: 'Pakaian harian & pakaian dalam', who: 'suami' },
+    { id: 'ihram-suami-kaos', label: 'Kaos kaki', who: 'suami' }
+  ]},
+  { title: '🧕 Pakaian — Istri', items: [
+    { id: 'ihram-istri-mukena', label: 'Mukena / abaya & hijab', who: 'istri' },
+    { id: 'ihram-istri-gamis', label: 'Gamis & pakaian harian', who: 'istri' },
+    { id: 'ihram-istri-dalam', label: 'Pakaian dalam', who: 'istri' },
+    { id: 'ihram-istri-kaos', label: 'Kaos kaki', who: 'istri' },
+    { id: 'ihram-istri-sandal', label: 'Sandal cadangan', who: 'istri' }
+  ]},
+  { title: '🤲 Perlengkapan Ibadah', items: [
+    { id: 'ibadah-sajadah', label: 'Sajadah lipat', who: 'both' },
+    { id: 'ibadah-tasbih', label: 'Tasbih / penghitung dzikir', who: 'both' },
+    { id: 'ibadah-manasik', label: 'Buku manasik / aplikasi ini (offline)', who: 'both' },
+    { id: 'ibadah-quran', label: "Al-Qur'an kecil / aplikasi mushaf", who: 'both' },
+    { id: 'ibadah-tas', label: 'Tas kecil / selempang untuk barang berharga', who: 'both' }
+  ]},
+  { title: '💊 Obat & Kesehatan', items: [
+    { id: 'sehat-obat', label: 'Obat pribadi & resep dokter', who: 'both' },
+    { id: 'sehat-pusing', label: 'Obat pusing, masuk angin & diare', who: 'both' },
+    { id: 'sehat-vitamin', label: 'Vitamin & suplemen', who: 'both' },
+    { id: 'sehat-masker', label: 'Masker', who: 'both' },
+    { id: 'sehat-sanitizer', label: 'Hand sanitizer & tisu basah/kering', who: 'both' },
+    { id: 'sehat-pelembab', label: 'Pelembab kulit & lip balm', who: 'both' },
+    { id: 'sehat-plester', label: 'Plester & obat luka ringan', who: 'both' }
+  ]},
+  { title: '🧴 Keperluan Pribadi', items: [
+    { id: 'pribadi-mandi', label: 'Perlengkapan mandi (tanpa wewangian saat ihram)', who: 'both' },
+    { id: 'pribadi-handuk', label: 'Handuk kecil', who: 'both' },
+    { id: 'pribadi-gigi', label: 'Sikat & pasta gigi', who: 'both' },
+    { id: 'pribadi-deo', label: 'Deodoran (tanpa wewangian saat ihram)', who: 'both' },
+    { id: 'pribadi-gunting', label: 'Gunting kecil (untuk tahalul)', who: 'both' },
+    { id: 'pribadi-kacamata', label: 'Kacamata hitam / topi', who: 'both' }
+  ]},
+  { title: '🎒 Barang di Kabin', items: [
+    { id: 'kabin-powerbank', label: 'Power bank & charger HP', who: 'both' },
+    { id: 'kabin-headset', label: 'Headset / earphone', who: 'both' },
+    { id: 'kabin-camilan', label: 'Air minum & kurma / camilan', who: 'both' },
+    { id: 'kabin-bantal', label: 'Bantal leher & selimut kecil', who: 'both' },
+    { id: 'kabin-jaket', label: 'Jaket / pakaian hangat', who: 'both' }
+  ]}
+];
+/* Migrasi checklist lama (10 item, kunci angka 0..9) ke id baru. */
+const OLD_CHECKLIST_IDS = [
+  'ihram-suami-kain', 'ihram-istri-mukena', 'dok-pasport', 'ibadah-manasik',
+  'sehat-obat', 'ibadah-sajadah', 'kabin-camilan', 'ihram-suami-sandal',
+  'dok-hotel', 'dok-uang'
+];
+function migrateChecklist(){
+  const keys = Object.keys(state.checklist);
+  if (!keys.some(k => /^\d+$/.test(k))) return;
+  const next = {};
+  for (const [k, v] of Object.entries(state.checklist)) {
+    if (/^\d+$/.test(k)) {
+      const id = OLD_CHECKLIST_IDS[parseInt(k, 10)];
+      if (!id) continue;
+      const item = CHECK_GROUPS.flatMap(g => g.items).find(it => it.id === id);
+      if (!item) continue;
+      if (item.who === 'both') { next[id + ':suami'] = v; next[id + ':istri'] = v; }
+      else next[id + ':' + item.who] = v;
+    } else next[k] = v;
+  }
+  state.checklist = next;
+}
 const DICT = {'di mana':'أين','pintu':'باب','masuk':'مدخل','masjidil haram':'المسجد الحرام','toilet':'دورة المياه','berapa':'كم','harganya':'سعره','harga':'سعر','tolong':'من فضلك','terima kasih':'شكرا','hotel':'فندق','saya':'أنا','air':'ماء','zamzam':'زمزم','perempuan':'نساء','bantu':'مساعدة','indonesia':'إندونيسيا','maaf':'عفوا','wudu':'وضوء','tempat':'مكان','berapa harganya':'كم سعره'};
 
 /* ---------- Suara (TTS perangkat) ---------- */
-function speak(text, lang){
-  if(!('speechSynthesis' in window)){ alert('Perangkat ini tidak mendukung pembacaan suara.'); return; }
+let activePlayer = null;
+function speak(text, lang, opts){
+  if(!('speechSynthesis' in window)){ alert('Perangkat ini tidak mendukung pembacaan suara.'); if(opts && opts.onError) opts.onError(); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang || 'ar-SA'; u.rate = 0.85;
   const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith((lang||'ar').slice(0,2)));
   if(v) u.voice = v;
+  u.onstart = () => { if(opts && opts.onStart) opts.onStart(); };
+  u.onend = () => { if(opts && opts.onEnd) opts.onEnd(); };
+  u.onerror = () => { if(opts && opts.onError) opts.onError(); };
   speechSynthesis.speak(u);
+}
+function stopSpeaking(){
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (activePlayer) {
+    const btn = activePlayer.querySelector('.play-btn');
+    const status = activePlayer.querySelector('.audio-status');
+    if (btn) { btn.classList.remove('playing'); btn.textContent = '▶'; btn.setAttribute('aria-label', 'Putar'); }
+    if (status) status.textContent = 'Berhenti — ketuk ▶ untuk memutar lagi';
+    activePlayer = null;
+  }
+}
+/* Pemutar suara ala audio player: tombol play bulat, label, status, tombol stop. */
+function makeAudioPlayer(text, lang, label){
+  const player = document.createElement('div');
+  player.className = 'audio-player';
+  player.innerHTML =
+    '<button type="button" class="play-btn" aria-label="Putar">▶</button>' +
+    '<div class="audio-meta"><b>' + label + '</b><span class="audio-status">Suara TTS perangkat — ketuk ▶ untuk mendengarkan</span></div>' +
+    '<button type="button" class="audio-stop" hidden>■ Berhenti</button>';
+  const playBtn = player.querySelector('.play-btn');
+  const stopBtn = player.querySelector('.audio-stop');
+  const status = player.querySelector('.audio-status');
+  playBtn.addEventListener('click', () => {
+    if (activePlayer === player) { stopSpeaking(); return; }
+    stopSpeaking();
+    activePlayer = player;
+    playBtn.classList.add('playing');
+    playBtn.textContent = '⏸';
+    playBtn.setAttribute('aria-label', 'Jeda');
+    stopBtn.hidden = false;
+    status.textContent = 'Memutar…';
+    speak(text, lang, {
+      onEnd: () => {
+        playBtn.classList.remove('playing');
+        playBtn.textContent = '▶';
+        stopBtn.hidden = true;
+        status.textContent = 'Selesai ✓ — ketuk ▶ untuk memutar lagi';
+        if (activePlayer === player) activePlayer = null;
+      },
+      onError: () => {
+        playBtn.classList.remove('playing');
+        playBtn.textContent = '▶';
+        stopBtn.hidden = true;
+        status.textContent = 'Tidak dapat memutar di perangkat ini';
+        if (activePlayer === player) activePlayer = null;
+      }
+    });
+  });
+  stopBtn.addEventListener('click', () => stopSpeaking());
+  return player;
 }
 
 /* ---------- Nama pasangan ---------- */
@@ -142,10 +292,13 @@ function doaCard(d, extra){
   const wrap = document.createElement('article'); wrap.className='card';
   wrap.innerHTML = '<h3>'+d.title+'</h3><p>'+d.desc+'</p><p class="arab">'+d.arab+'</p><p class="latin">'+d.latin+'</p>' +
     '<details><summary>🇮🇩 Arti Bahasa Indonesia ▸ Lihat</summary><p>'+d.arti+'</p></details>' +
-    '<p><button class="btn small">🔊 Bacakan doa</button></p><p class="small">Suara: TTS perangkat (Web Speech API), bukan rekaman manusia.</p>' +
     (d.tip ? '<p class="small">💡 <b>Tips berdua:</b> '+d.tip+'</p>' : '') +
     (d.id ? '<p><label><input type="checkbox" data-who="suami" data-stage="'+d.id+'"> '+(state.names.suami||'Suami')+' selesai</label> &nbsp; <label><input type="checkbox" data-who="istri" data-stage="'+d.id+'"> '+(state.names.istri||'Istri')+' selesai</label></p>' : '');
-  wrap.querySelector('.btn').addEventListener('click', () => speak(d.arab,'ar-SA'));
+  wrap.appendChild(makeAudioPlayer(d.arab, 'ar-SA', 'Dengarkan doa'));
+  const note = document.createElement('p');
+  note.className = 'small';
+  note.textContent = 'Suara: TTS perangkat (Web Speech API), bukan rekaman manusia.';
+  wrap.appendChild(note);
   wrap.querySelectorAll('input[type=checkbox]').forEach(cb => {
     cb.checked = !!(state.progress[cb.dataset.who] && state.progress[cb.dataset.who][cb.dataset.stage]);
     cb.addEventListener('change', () => { state.progress[cb.dataset.who][cb.dataset.stage] = cb.checked; save(); });
@@ -154,10 +307,39 @@ function doaCard(d, extra){
 }
 function renderStages(){ const el = $('#stageList'); el.innerHTML=''; STAGES.forEach(s => el.appendChild(doaCard(s))); }
 function renderDoa(){ const el = $('#doaList'); el.innerHTML=''; EXTRA_DOA.forEach(d => el.appendChild(doaCard({title:d.t,desc:'',arab:d.arab,latin:d.latin,arti:d.arti,tip:''}))); }
+/* ---------- Penghitung: cincin progres + titik putaran ---------- */
+const RING_C = 326.7; // 2πr, r=52
+function updateCounterUI(){
+  const set = (key, max, doneText) => {
+    const v = state.counters[key];
+    const num = $('#c-' + key);
+    if (num) num.textContent = String(v);
+    const ring = document.querySelector('#ring-' + key);
+    if (ring) {
+      const frac = key === 'tasbih' ? (v % 33 === 0 && v > 0 ? 1 : (v % 33) / 33) : Math.min(1, v / max);
+      ring.style.strokeDashoffset = String(RING_C * (1 - frac));
+    }
+    const dots = document.querySelector('#dots-' + key);
+    if (dots) {
+      const n = key === 'tasbih' ? 11 : max;
+      const filled = key === 'tasbih' ? Math.min(11, Math.floor(v / 3)) : v;
+      if (dots.childElementCount !== n) {
+        dots.innerHTML = '';
+        for (let i = 0; i < n; i++) { const d = document.createElement('span'); d.className = 'dot'; dots.appendChild(d); }
+      }
+      Array.from(dots.children).forEach((d, i) => d.classList.toggle('on', i < filled));
+    }
+    const done = document.querySelector('#done-' + key);
+    if (done) done.textContent = key === 'tasbih' ? '' : (v >= max ? doneText : '');
+  };
+  set('tawaf', 7, '✓ Tawaf selesai — 7 putaran, alhamdulillah');
+  set('sai', 7, '✓ Sa\'i selesai — 7 kali, alhamdulillah');
+  set('tasbih', 33, '');
+}
 $$('[data-count]').forEach(b => b.addEventListener('click', () => {
   const k = b.dataset.count, d = parseInt(b.dataset.d,10);
   if(d===0) state.counters[k]=0; else state.counters[k] = Math.max(0, Math.min(k==='tasbih'?99999:7, state.counters[k]+d));
-  $('#c-tawaf').textContent = state.counters.tawaf+' / 7'; $('#c-sai').textContent = state.counters.sai+' / 7'; $('#c-tasbih').textContent = state.counters.tasbih;
+  updateCounterUI();
   save();
 }));
 
@@ -398,8 +580,8 @@ function renderPhrases(){
   const el = $('#phraseList'); el.innerHTML='';
   PHRASES.forEach(p => {
     const d = document.createElement('details');
-    d.innerHTML = '<summary>'+p.id+'</summary><p class="arab">'+p.ar+'</p><p class="latin">'+p.la+'</p><p><button class="btn small">🔊 Bacakan (Arab)</button></p>';
-    d.querySelector('button').onclick = () => speak(p.ar,'ar-SA');
+    d.innerHTML = '<summary>'+p.id+'</summary><p class="arab">'+p.ar+'</p><p class="latin">'+p.la+'</p>';
+    d.appendChild(makeAudioPlayer(p.ar, 'ar-SA', 'Dengarkan frasa'));
     el.appendChild(d);
   });
 }
@@ -426,15 +608,53 @@ $('#micBtn').addEventListener('click', () => {
 /* ---------- Checklist & jurnal ---------- */
 function renderChecklist(){
   const el = $('#checkList'); el.innerHTML='';
-  CHECK_ITEMS.forEach((it,i) => {
-    const d = document.createElement('label'); d.className='check';
-    d.innerHTML = '<input type="checkbox"> <span>'+it+'</span>';
-    const cb = d.querySelector('input'); cb.checked = !!state.checklist[i];
-    cb.addEventListener('change', () => { state.checklist[i]=cb.checked; save(); renderChecklist(); });
-    el.appendChild(d);
+  let total = 0, done = 0;
+  const whoLabel = who => who === 'suami' ? (state.names.suami || 'Suami') : (state.names.istri || 'Istri');
+  CHECK_GROUPS.forEach(g => {
+    const groupEl = document.createElement('div');
+    groupEl.className = 'check-group';
+    const groupTotal = g.items.reduce((n, it) => n + (it.who === 'both' ? 2 : 1), 0);
+    const groupDone = g.items.reduce((n, it) => n + (it.who === 'both'
+      ? (state.checklist[it.id + ':suami'] ? 1 : 0) + (state.checklist[it.id + ':istri'] ? 1 : 0)
+      : (state.checklist[it.id + ':' + it.who] ? 1 : 0)), 0);
+    total += groupTotal; done += groupDone;
+    const h = document.createElement('h3');
+    h.innerHTML = g.title + ' <span class="group-count">' + groupDone + '/' + groupTotal + '</span>';
+    groupEl.appendChild(h);
+    g.items.forEach(it => {
+      const row = document.createElement('div');
+      row.className = 'check-row';
+      const label = document.createElement('span');
+      label.className = 'item-label';
+      label.textContent = it.label;
+      row.appendChild(label);
+      const checks = document.createElement('div');
+      checks.className = 'person-checks';
+      const whos = it.who === 'both' ? ['suami', 'istri'] : [it.who];
+      whos.forEach(who => {
+        const key = it.id + ':' + who;
+        const lab = document.createElement('label');
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = !!state.checklist[key];
+        cb.setAttribute('aria-label', it.label + ' — ' + whoLabel(who));
+        cb.addEventListener('change', () => { state.checklist[key] = cb.checked; save(); renderChecklist(); });
+        lab.appendChild(cb);
+        lab.appendChild(document.createTextNode(whoLabel(who)));
+        checks.appendChild(lab);
+      });
+      row.appendChild(checks);
+      const allDone = it.who === 'both'
+        ? !!(state.checklist[it.id + ':suami'] && state.checklist[it.id + ':istri'])
+        : !!state.checklist[it.id + ':' + it.who];
+      if (allDone) row.classList.add('done');
+      groupEl.appendChild(row);
+    });
+    el.appendChild(groupEl);
   });
-  const done = CHECK_ITEMS.filter((_,i)=>state.checklist[i]).length;
-  $('#checkSummary').textContent = done + ' dari ' + CHECK_ITEMS.length + ' selesai — ' + (state.names.suami||'Suami') + ' & ' + (state.names.istri||'Istri');
+  $('#checkSummary').textContent = done + ' dari ' + total + ' selesai — ' + (state.names.suami||'Suami') + ' & ' + (state.names.istri||'Istri');
+  const bar = document.querySelector('#checkBar');
+  if (bar) bar.style.width = (total ? Math.round((done / total) * 100) : 0) + '%';
 }
 function renderJournal(){
   const el = $('#journalList'); el.innerHTML = state.journal.length ? '' : '<p class="small">Belum ada catatan.</p>';
@@ -475,9 +695,15 @@ if('serviceWorker' in navigator && navigator.serviceWorker && navigator.serviceW
 
 /* ---------- Init ---------- */
 (async function init(){
+  applyTheme();
+  const toggle = document.querySelector('#themeToggle');
+  if (toggle) toggle.addEventListener('click', () => toggleTheme());
   await loadServerState();
+  if (state.theme !== 'dark' && state.theme !== 'light') state.theme = 'light';
+  migrateChecklist();
+  applyTheme();
   renderNames(); renderProgress(); renderStages(); renderDoa(); renderGates(); renderPhrases(); renderHistory(); renderChecklist(); renderJournal();
-  $('#c-tawaf').textContent = state.counters.tawaf+' / 7'; $('#c-sai').textContent = state.counters.sai+' / 7'; $('#c-tasbih').textContent = state.counters.tasbih;
+  updateCounterUI();
   net();
   setInterval(pollServer, 5000); // tarik perubahan dari perangkat lain tiap 5 detik saat online
 })();
