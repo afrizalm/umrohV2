@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aplikasi Umroh Pasangan</title>
+<meta name="description" content="Panduan umroh pasangan suami-istri selaras buku Tuntunan Manasik Haji dan Umrah 1447 H / 2026 M. Bisa diakses offline.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0e6b4f">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>🕋 Aplikasi Umroh Pasangan</h1>
+  <p id="coupleLine">Suami &amp; Istri — perjalanan umroh berdua</p>
+  <p class="small" style="color:#d7efe3">Selaras buku “Meraih Haji Mabrur — Tuntunan Manasik Haji dan Umrah” 1447 H / 2026 M</p>
+  <span id="netStatus">● Memeriksa koneksi…</span>
+  <span id="syncStatus">● Sinkronisasi: memeriksa…</span>
+</header>
+
+<details id="profileBox" style="max-width:980px;margin:14px auto 0;padding:0 14px">
+  <summary style="background:#fff;border:1px solid #dce8e0;border-radius:12px;padding:12px 14px">👫 Profil Pasangan — <span id="profileSummary">Suami: — · Istri: —</span> &nbsp;▸ isi / ubah nama</summary>
+  <div style="background:#fff;border:1px solid #dce8e0;border-top:0;border-radius:0 0 12px 12px;padding:14px">
+    <div class="grid">
+      <div><label for="namaSuami">Nama suami</label><input type="text" id="namaSuami" placeholder="Contoh: Ahmad"></div>
+      <div><label for="namaIstri">Nama istri</label><input type="text" id="namaIstri" placeholder="Contoh: Siti"></div>
+    </div>
+    <button class="btn" id="saveNames">Simpan nama</button>
+    <p class="small">Nama tersimpan bersama di server dan tersinkron ke perangkat pasangan; juga di-cache di perangkat ini bila sedang offline.</p>
+  </div>
+</details>
+
+<nav id="tabs" aria-label="Menu utama">
+  <button data-tab="panduan" class="active">📖 Panduan</button>
+  <button data-tab="tahapan">🕋 Tahapan</button>
+  <button data-tab="tigaD">🧊 3D</button>
+  <button data-tab="doa">🤲 Doa</button>
+  <button data-tab="terjemah">🗣️ Terjemah</button>
+  <button data-tab="checklist">✅ Checklist</button>
+  <button data-tab="jurnal">📔 Jurnal</button>
+</nav>
+
+<main>
+  <section id="tab-panduan" class="card">
+    <h2>Panduan Umroh — Bab III A</h2>
+    <p class="small">Sumber: “Meraih Haji Mabrur — Tuntunan Manasik Haji dan Umrah”, Direktorat Jenderal Bina Penyelenggaraan Haji dan Umrah, Kementerian Haji dan Umrah RI, 1447 H / 2026 M. Bagian umroh terutama Bab III A (hlm. 77–81) dan bab-bab bersama tentang miqat, ihram, talbiyah, tawaf, dan sa'i.</p>
+    <h3>Pengertian umroh</h3>
+    <p>Secara bahasa umroh berarti “ziarah”. Secara fikih, mengunjungi Baitullah (Ka'bah) untuk melaksanakan tawaf, sa'i, dan bercukur, dengan mengharap rida Allah.</p>
+    <h3>Hukum umroh</h3>
+    <p>Menurut Mazhab Syafi'i dan Ahmad bin Hanbal, umroh wajib sekali seumur hidup bagi yang mampu. Menurut Abu Hanifah dan Malik, umroh sunah muakkadah. Umroh wajib meliputi umroh pertama seorang muslim (“umratul Islam”) dan umroh karena nazar; umroh sesudahnya yang bukan nazar adalah umroh sunah.</p>
+    <h3>Syarat umroh (5)</h3>
+    <ol><li>Islam</li><li>Baligh</li><li>Berakal (aqil)</li><li>Merdeka</li><li>Mampu (istitha'ah)</li></ol>
+    <h3>Rukun umroh (5) — harus tertib, tidak boleh ditinggalkan</h3>
+    <ol><li>Niat ihram</li><li>Tawaf</li><li>Sa'i</li><li>Cukur (mencukur sebagian atau seluruh rambut)</li><li>Tertib — dilakukan sesuai urutan</li></ol>
+    <p>Jika satu rukun tertinggal, umrohnya tidak sah.</p>
+    <h3>Wajib umroh (1)</h3>
+    <p>Ber-ihram dari miqat. Jika dilanggar, umroh tetap sah tetapi wajib membayar dam.</p>
+    <h3>Miqat untuk jemaah Indonesia</h3>
+    <ul>
+      <li><b>Gelombang I (via Madinah):</b> Bi'r Ali (Zulhulaifah).</li>
+      <li><b>Gelombang II:</b> di asrama embarkasi di Indonesia, atau di pesawat saat melewati / di atas Yalamlam / Qarn al-Manazil, atau di Bandara King Abdul Aziz (KAA) Jeddah.</li>
+      <li><b>Sudah berada di Makkah:</b> Ji'ranah, Tan'im, Hudaibiyah, dan tanah halal lainnya.</li>
+    </ul>
+    <h3>Tahalul umroh</h3>
+    <p>Keadaan setelah seluruh rukun umroh selesai, ketika hal-hal yang dilarang saat ihram kembali menjadi boleh.</p>
+    <div class="note"><b>Waktu:</b> Umroh boleh dilakukan kapan saja, kecuali makruh bagi jemaah haji saat wukuf di Hari Arafah, Hari Nahr (10 Zulhijah), dan hari-hari tasyriq, karena mereka sedang sibuk dengan rukun haji.</div>
+    <h3>Progres pasangan</h3>
+    <p id="progressText">Suami: 0/6 tahapan · Istri: 0/6 tahapan</p>
+    <div class="progress"><div id="progressBar" style="width:0%"></div></div>
+  </section>
+
+  <section id="tab-tahapan" class="card" hidden>
+    <h2>6 Tahapan Umroh</h2>
+    <p class="small">Centang per orang — progres suami dan istri terpisah. Ketuk tombol 🔊 untuk mendengarkan lantunan doa (suara TTS perangkat, bukan rekaman manusia).</p>
+    <div id="stageList"></div>
+    <h3>Penghitung</h3>
+    <div class="counter"><span>Tawaf (7 putaran)</span><button class="btn ghost small" data-count="tawaf" data-d="-1">−</button><b id="c-tawaf">0 / 7</b><button class="btn small" data-count="tawaf" data-d="1">+ Tambah putaran</button><button class="btn ghost small" data-count="tawaf" data-d="0">Reset</button></div>
+    <div class="counter"><span>Sa'i (7 kali)</span><button class="btn ghost small" data-count="sai" data-d="-1">−</button><b id="c-sai">0 / 7</b><button class="btn small" data-count="sai" data-d="1">+ Tambah</button><button class="btn ghost small" data-count="sai" data-d="0">Reset</button></div>
+    <div class="counter"><span>Tasbih</span><button class="btn ghost small" data-count="tasbih" data-d="-1">−</button><b id="c-tasbih">0</b><button class="btn small" data-count="tasbih" data-d="1">+ Tasbih</button><button class="btn ghost small" data-count="tasbih" data-d="0">Reset</button></div>
+  </section>
+
+  <section id="tab-tigaD" class="card" hidden>
+    <h2>Panduan Visual 3D</h2>
+    <p class="small">Seret untuk memutar, gunakan roda mouse / tombol untuk zoom. Ketuk titik di 3D atau tombol di bawah untuk melihat penjelasannya. 3D dibuat dengan Three.js yang tersimpan lokal di aplikasi — tanpa CDN, jadi tetap bisa dibuka offline.</p>
+    <canvas id="scene" width="900" height="420" aria-label="Panduan 3D Ka'bah, Mataf, dan Sa'i"></canvas>
+    <div class="toolbar">
+      <button class="btn small" id="zoomIn">＋ Zoom</button>
+      <button class="btn ghost small" id="zoomOut">－ Zoom</button>
+      <button class="btn ghost small" id="spinToggle">⟳ Putar otomatis: mati</button>
+      <button class="btn ghost small" data-view="kabab">Ka'bah / Mataf</button>
+      <button class="btn ghost small" data-view="sai">Jalur Sa'i</button>
+      <button class="btn ghost small" data-view="maqam">Maqam Ibrahim</button>
+    </div>
+    <div id="infoPanel"><b>Ketuk sebuah titik di 3D</b><br>Coba mulai dari Ka'bah, lalu Mataf untuk tawaf, dan jalur Safa–Marwah untuk sa'i.</div>
+    <h3>Pintu masuk Masjidil Haram</h3>
+    <p class="small">Yang ditampilkan di sini hanya pintu-pintu masuk utama Masjidil Haram untuk jemaah.</p>
+    <div id="gateList" class="hotspot-list"></div>
+  </section>
+
+  <section id="tab-doa" class="card" hidden>
+    <h2>Kumpulan Doa</h2>
+    <p class="small">Semua doa bisa dibacakan dengan tombol 🔊 (suara TTS perangkat, bukan rekaman manusia). Terjemahan Bahasa Indonesia tersembunyi secara default — ketuk untuk membukanya.</p>
+    <div id="doaList"></div>
+  </section>
+
+  <section id="tab-terjemah" class="card" hidden>
+    <h2>🗣️ Penerjemah Suara Indonesia ⇄ Arab</h2>
+    <div class="note"><b>Jujur soal terjemahan:</b> frasa bawaan di bawah dan doa di aplikasi tetap berfungsi offline. Terjemahan bebas memakai kamus bawaan di aplikasi; untuk kalimat di luar kamus, hasilnya mungkin tidak lengkap dan butuh internet bila memakai layanan online.</div>
+    <div class="grid">
+      <div><label for="trDir">Arah</label>
+        <select id="trDir"><option value="id-ar">Indonesia → Arab</option><option value="ar-id">Arab → Indonesia</option></select></div>
+      <div><label>&nbsp;</label><button class="btn" id="micBtn" style="width:100%">🎤 Bicara</button></div>
+    </div>
+    <label for="trInput">Tulis atau ucapkan kalimatmu</label>
+    <textarea id="trInput" rows="3" placeholder="Contoh: Di mana pintu masuk Masjidil Haram?"></textarea>
+    <button class="btn" id="trBtn">Terjemahkan</button>
+    <button class="btn ghost" id="trSpeak">🔊 Bacakan hasil</button>
+    <div id="trResult" style="margin-top:12px"></div>
+    <h3>Riwayat (10 terakhir, tersimpan bersama di server)</h3>
+    <div id="trHistory" class="small"></div>
+    <h3>Buku frasa umum umroh (12 frasa — bisa diputar offline)</h3>
+    <div id="phraseList"></div>
+  </section>
+
+  <section id="tab-checklist" class="card" hidden>
+    <h2>Checklist Perlengkapan Pasangan</h2>
+    <p class="small" id="checkSummary">0 dari 0 selesai</p>
+    <div id="checkList"></div>
+  </section>
+
+  <section id="tab-jurnal" class="card" hidden>
+    <h2>Jurnal Berdua</h2>
+    <p class="small">Tulis kenangan, doa, dan catatan perjalanan kalian berdua. Tersimpan bersama di server dan tersinkron ke perangkat pasangan.</p>
+    <label for="journalText">Catatan baru</label>
+    <textarea id="journalText" rows="4" placeholder="Contoh: Hari ini kami tawaf bersama, alhamdulillah…"></textarea>
+    <button class="btn" id="journalSave">Simpan ke jurnal</button>
+    <div id="journalList" style="margin-top:14px"></div>
+  </section>
+</main>
+<footer>Aplikasi Umroh Pasangan · Panduan selaras buku Tuntunan Manasik Haji dan Umrah 1447 H / 2026 M · Bisa diakses offline (PWA)</footer>
+<script src="three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
