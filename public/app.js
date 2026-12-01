@@ -17,6 +17,7 @@ function applyTheme(){
   }
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', state.theme === 'dark' ? '#0a4a36' : '#0e6b4f');
+  applySceneTheme();
 }
 function toggleTheme(){ state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); save(); }
 /* ---------- Sinkronisasi ke server (state bersama) ---------- */
@@ -344,7 +345,56 @@ $$('[data-count]').forEach(b => b.addEventListener('click', () => {
 }));
 
 /* ---------- 3D (Three.js lokal) ---------- */
-let renderer, scene, camera, threeReady=false, spin=false, theta=0.45, phi=1.12, dist=14;
+let renderer = null;
+let scene = null;
+let camera = null;
+let threeReady = false;
+let spin = false;
+let theta = 0.45;
+let phi = 1.12;
+let dist = 15;
+/* --- Referensi scene yang berubah mengikuti tema terang/gelap --- */
+let sceneSun = null;
+let sceneFill = null;
+let sceneAmb = null;
+let sceneHemi = null;
+let skyDayTex = null;
+let skyNightTex = null;
+let sceneLamps = [];
+let plazaMat = null;
+let matafMat = null;
+let corridorMat = null;
+let wallMat = null;
+/* Tema 3D mengikuti state.theme; dipanggil dari applyTheme() dan akhir init3D(). */
+function applySceneTheme() {
+    if (!threeReady || !scene)
+        return;
+    const dark = state.theme === 'dark';
+    scene.background = dark ? skyNightTex : skyDayTex;
+    if (scene.fog)
+        scene.fog.color.setHex(dark ? 0x0d1b33 : 0xc97a45);
+    if (sceneSun) {
+        sceneSun.intensity = dark ? 0.22 : 0.85;
+        sceneSun.color.setHex(dark ? 0x9db8e8 : 0xffd9a0);
+    }
+    if (sceneFill)
+        sceneFill.intensity = dark ? 0.1 : 0.25;
+    if (sceneAmb)
+        sceneAmb.intensity = dark ? 0.14 : 0.22;
+    if (sceneHemi)
+        sceneHemi.intensity = dark ? 0.2 : 0.4;
+    sceneLamps.forEach((l) => {
+        l.visible = dark;
+    });
+    if (plazaMat)
+        plazaMat.color.setHex(dark ? 0x6b5f45 : 0xc4ab7c);
+    if (matafMat)
+        matafMat.color.setHex(dark ? 0x7a6a4d : 0xd9c49a);
+    if (corridorMat)
+        corridorMat.color.setHex(dark ? 0x5c6658 : 0xbfc9b4);
+    if (wallMat)
+        wallMat.color.setHex(dark ? 0x6e6752 : 0xd9d0b4);
+}
 const HOTSPOTS = [
  {id:'kabab',x:0,y:2.2,z:0,t:'Ka\'bah',d:'Baitullah di tengah Mataf. Tawaf mengelilinginya 7 kali dengan Ka\'bah di sebelah kiri, dimulai dan diakhiri di Hajar Aswad.'},
  {id:'mataf',x:4.5,y:0.6,z:3,t:'Mataf (area Tawaf)',d:'Lantai marmer tempat tawaf. Jaga putaran kalian dengan penghitung Tawaf di tab Tahapan.'},
@@ -353,216 +403,391 @@ const HOTSPOTS = [
  {id:'marwah',x:7,y:1,z:-4,t:'Bukit Marwah',d:'Titik akhir Sa\'i (kali ke-7).'},
  {id:'zamzam',x:3,y:0.8,z:-3,t:'Air Zamzam',d:'Minum air Zamzam setelah tawaf dan berdoa.'}
 ];
-function init3D(){
-  if(threeReady) return;
-  const canvas = $('#scene');
-  if(!window.THREE){ $('#infoPanel').innerHTML = '<b>3D tidak dapat dimuat.</b><br>File three.min.js tidak ditemukan — pastikan semua file aplikasi ada di folder yang sama.'; return; }
-  renderer = new THREE.WebGLRenderer({canvas, antialias:true});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
-  renderer.setSize(canvas.clientWidth, 460, false);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  if(THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
-  scene = new THREE.Scene();
-  /* langit senja bergradasi: biru lembut di atas, jingga hangat di horizon */
-  const skyTex = (() => {
-    const c = document.createElement('canvas'); c.width = 4; c.height = 512;
-    const g = c.getContext('2d');
-    const grad = g.createLinearGradient(0, 0, 0, 512);
-    grad.addColorStop(0, '#6f9ec4'); grad.addColorStop(0.45, '#e9c08a');
-    grad.addColorStop(0.72, '#f2b877'); grad.addColorStop(1, '#e59a5f');
-    g.fillStyle = grad; g.fillRect(0, 0, 4, 512);
-    return new THREE.CanvasTexture(c);
-  })();
-  scene.background = skyTex;
-  scene.fog = new THREE.Fog(0xe8a86a, 30, 60);
-  camera = new THREE.PerspectiveCamera(44, canvas.clientWidth/460, 0.1, 200);
-
-  /* --- Pencahayaan hangat ala Mataf sore hari --- */
-  scene.add(new THREE.AmbientLight(0xfff4dd, 0.3));
-  scene.add(new THREE.HemisphereLight(0xffeec4, 0x8a6a4a, 0.55));
-  const sun = new THREE.DirectionalLight(0xffdf9e, 1.15);
-  sun.position.set(10, 16, 8); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.camera.left = -16; sun.shadow.camera.right = 16;
-  sun.shadow.camera.top = 16; sun.shadow.camera.bottom = -16;
-  sun.shadow.camera.far = 50; sun.shadow.bias = -0.0005;
-  scene.add(sun);
-  const fill = new THREE.DirectionalLight(0xbfd8ff, 0.25); fill.position.set(-8, 6, -10); scene.add(fill);
-
-  const gold = (rough) => new THREE.MeshStandardMaterial({color:0xc9a227, metalness:0.85, roughness:rough==null?0.3:rough});
-  const marble = (c) => new THREE.MeshStandardMaterial({color:c||0xe9e4d6, roughness:0.85, metalness:0.02});
-  const M = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); return m; };
-
-  /* --- Lantai marmer Mataf krem hangat dengan cincin tawaf yang halus --- */
-  const plaza = M(new THREE.CylinderGeometry(15, 15, 0.3, 64), marble(0xd8c9a4), 0, -0.15, 0);
-  plaza.receiveShadow = true; scene.add(plaza);
-  const mataf = M(new THREE.CylinderGeometry(11.5, 11.5, 0.34, 64), marble(0xe6d9b8), 0, -0.13, 0);
-  mataf.receiveShadow = true; scene.add(mataf);
-  [3.8, 5.2, 6.6, 8.0, 9.4, 10.6].forEach((r, i) => {
-    const ring = M(new THREE.RingGeometry(r - 0.03, r + 0.03, 72),
-      new THREE.MeshBasicMaterial({color: i % 2 ? 0x2e7d5b : 0xb08d3e, side:THREE.DoubleSide, transparent:true, opacity:0.28}),
-      0, 0.05, 0);
-    ring.rotation.x = -Math.PI/2; scene.add(ring);
-  });
-  /* garis radial samar dari Ka'bah ke tepi Mataf */
-  for(let i = 0; i < 16; i++){
-    const a = (i / 16) * Math.PI * 2;
-    const line = M(new THREE.PlaneGeometry(0.06, 6.4),
-      new THREE.MeshBasicMaterial({color:0x0e6b4f, transparent:true, opacity:0.08, side:THREE.DoubleSide}),
-      Math.sin(a) * 7.2, 0.05, Math.cos(a) * 7.2);
-    line.rotation.x = -Math.PI/2; line.rotation.z = -a; scene.add(line);
-  }
-
-  /* --- Ka'bah: kiswah hitam berkilau halus --- */
-  const kiswahTex = (() => {
-    const c = document.createElement('canvas'); c.width = 1024; c.height = 128;
-    const g = c.getContext('2d');
-    const grad = g.createLinearGradient(0, 0, 0, 128);
-    grad.addColorStop(0, '#e8c85c'); grad.addColorStop(0.25, '#c9a227'); grad.addColorStop(0.75, '#a8821c'); grad.addColorStop(1, '#d9b978');
-    g.fillStyle = grad; g.fillRect(0, 0, 1024, 128);
-    g.strokeStyle = 'rgba(122,92,16,.85)'; g.lineWidth = 4;
-    g.strokeRect(6, 6, 1012, 116);
-    g.strokeStyle = 'rgba(255,240,190,.6)'; g.lineWidth = 2;
-    g.strokeRect(14, 14, 996, 100);
-    g.fillStyle = '#6d5310'; g.font = 'bold 54px "Traditional Arabic", serif';
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    for(let i = 0; i < 4; i++) g.fillText('الله أكبر', 128 + i * 256, 66);
-    const t = new THREE.CanvasTexture(c); return t;
-  })();
-  const kabah = new THREE.Group();
-  /* kiswah hitam pekat: kain (bukan logam) supaya tidak memantulkan cahaya jadi abu-abu */
-  const body = M(new THREE.BoxGeometry(3, 3.4, 3),
-    new THREE.MeshStandardMaterial({color:0x060606, roughness:0.62, metalness:0.05}), 0, 1.7, 0);
-  body.castShadow = true; body.receiveShadow = true; kabah.add(body);
-  /* lis emas di dasar kiswah */
-  kabah.add(M(new THREE.BoxGeometry(3.06, 0.09, 3.06), gold(0.35), 0, 0.2, 0));
-  /* sabuk emas (hizam) dengan kaligrafi — lebih lebar supaya terlihat dari kamera */
-  const band = M(new THREE.BoxGeometry(3.08, 0.72, 3.08),
-    new THREE.MeshStandardMaterial({map:kiswahTex, metalness:0.7, roughness:0.35}), 0, 2.85, 0);
-  band.castShadow = true; kabah.add(band);
-  /* atap hitam pekat */
-  kabah.add(M(new THREE.BoxGeometry(3.04, 0.1, 3.04),
-    new THREE.MeshStandardMaterial({color:0x050505, roughness:0.55, metalness:0.05}), 0, 3.44, 0));
-  /* talang emas (mizab) di sisi utara atap */
-  const mizab = M(new THREE.BoxGeometry(0.22, 0.14, 0.9), gold(0.25), 0.7, 3.42, -1.75);
-  mizab.rotation.x = 0.12; kabah.add(mizab);
-  /* Hajar Aswad — batu kecil keperakan di sudut timur */
-  const hajar = M(new THREE.SphereGeometry(0.16, 16, 12),
-    new THREE.MeshStandardMaterial({color:0x9aa0a8, metalness:0.85, roughness:0.25}), 1.52, 1.35, 0.9);
-  hajar.scale.set(0.6, 1, 1); kabah.add(hajar);
-  scene.add(kabah);
-
-  /* --- Maqam Ibrahim: kubah kaca kecil berbingkai emas (diperbesar supaya dikenali) --- */
-  const maqam = new THREE.Group(); maqam.position.set(-4.3, 0, 3.0);
-  const mBase = M(new THREE.CylinderGeometry(0.75, 0.88, 0.32, 24), marble(0xd8cfae), 0, 0.2, 0); mBase.castShadow = true; maqam.add(mBase);
-  const glass = M(new THREE.BoxGeometry(0.95, 1.1, 0.95),
-    new THREE.MeshStandardMaterial({color:0xcfe8e0, transparent:true, opacity:0.38, roughness:0.1, metalness:0.1}), 0, 0.92, 0);
-  maqam.add(glass);
-  [[0, 0, 0.5], [0, 0, -0.5]].forEach(p => maqam.add(M(new THREE.BoxGeometry(1.03, 1.16, 0.07), gold(0.35), p[0], 0.92, p[2])));
-  [[0.5, 0, 0], [-0.5, 0, 0]].forEach(p => maqam.add(M(new THREE.BoxGeometry(0.07, 1.16, 1.03), gold(0.35), p[0], 0.92, p[2])));
-  const dome = M(new THREE.SphereGeometry(0.58, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), gold(0.3), 0, 1.47, 0);
-  dome.castShadow = true; maqam.add(dome);
-  maqam.add(M(new THREE.SphereGeometry(0.09, 10, 8), gold(0.3), 0, 2.08, 0));
-  scene.add(maqam);
-
-  /* --- Koridor Sa'i dengan Bukit Safa & Marwah --- */
-  const corridor = M(new THREE.BoxGeometry(15, 0.4, 2.4), marble(0xcfd8c8), 0, 0.2, -5.2);
-  corridor.receiveShadow = true; scene.add(corridor);
-  const hill = (x, z, c) => {
-    /* alas batu */
-    const hbase = M(new THREE.CylinderGeometry(1.7, 1.9, 0.4, 20),
-      new THREE.MeshStandardMaterial({color:0x6b5f4c, roughness:1}), x, 0.55, z);
-    hbase.castShadow = true; hbase.receiveShadow = true; scene.add(hbase);
-    /* bukit berbatu dengan shading datar supaya bentuknya tegas */
-    const h = M(new THREE.ConeGeometry(1.5, 2.3, 20),
-      new THREE.MeshStandardMaterial({color:c, roughness:0.95, flatShading:true}), x, 1.5, z);
-    h.castShadow = true; h.receiveShadow = true; scene.add(h);
-    /* batu-batu kecil di lereng */
-    for(let i = 0; i < 5; i++){
-      const a = (i / 5) * Math.PI * 2 + 0.5;
-      const rock = M(new THREE.DodecahedronGeometry(0.28, 0),
-        new THREE.MeshStandardMaterial({color:0x5d5342, roughness:1, flatShading:true}),
-        x + Math.sin(a) * 0.95, 0.95, z + Math.cos(a) * 0.95);
-      rock.castShadow = true; scene.add(rock);
+function init3D() {
+    if (threeReady)
+        return;
+    const canvas = $('#scene');
+    if (!window.THREE) {
+        $('#infoPanel').innerHTML = '<b>3D tidak dapat dimuat.</b><br>File three.min.js tidak ditemukan — pastikan semua file aplikasi ada di folder yang sama.';
+        return;
     }
-    const cap = M(new THREE.SphereGeometry(0.42, 12, 10), gold(0.35), x, 2.75, z); scene.add(cap);
-  };
-  hill(-6.8, -5.2, 0x8a7f6a); hill(6.8, -5.2, 0x7d7466);
-  for(let x = -6; x <= 6; x += 2){
-    scene.add(M(new THREE.BoxGeometry(0.14, 0.5, 0.14), gold(0.4), x, 0.65, -4.1));
-  }
-
-  /* --- Menara Masjidil Haram --- */
-  const minaret = (x, z) => {
-    const g = new THREE.Group(); g.position.set(x, 0, z);
-    const base = M(new THREE.BoxGeometry(0.9, 1.2, 0.9), marble(0xf2ead8), 0, 0.6, 0); base.castShadow = true; g.add(base);
-    const shaft = M(new THREE.CylinderGeometry(0.26, 0.34, 4.6, 12),
-      new THREE.MeshStandardMaterial({color:0xf5efdd, roughness:0.7}), 0, 3.5, 0);
-    shaft.castShadow = true; g.add(shaft);
-    [2.7, 4.5].forEach(y => {
-      g.add(M(new THREE.CylinderGeometry(0.5, 0.5, 0.16, 12), gold(0.35), 0, y, 0));
-      g.add(M(new THREE.CylinderGeometry(0.34, 0.34, 0.3, 12), marble(0xf2ead8), 0, y + 0.22, 0));
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(canvas.clientWidth, 460, false);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    if (THREE.sRGBEncoding)
+        renderer.outputEncoding = THREE.sRGBEncoding;
+    scene = new THREE.Scene();
+    /* langit senja yang lebih dalam (tidak pucat): biru dalam di atas, jingga hangat di horizon */
+    skyDayTex = (() => {
+        const c = document.createElement('canvas');
+        c.width = 4;
+        c.height = 512;
+        const g = c.getContext('2d');
+        const grad = g.createLinearGradient(0, 0, 0, 512);
+        grad.addColorStop(0, '#2f5d8a');
+        grad.addColorStop(0.45, '#b97a45');
+        grad.addColorStop(0.72, '#e07f3e');
+        grad.addColorStop(1, '#c96a2e');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 4, 512);
+        return new THREE.CanvasTexture(c);
+    })();
+    /* langit malam: biru gelap + bintang samar + bulan */
+    skyNightTex = (() => {
+        const c = document.createElement('canvas');
+        c.width = 1024;
+        c.height = 512;
+        const g = c.getContext('2d');
+        const grad = g.createLinearGradient(0, 0, 0, 512);
+        grad.addColorStop(0, '#04060f');
+        grad.addColorStop(0.55, '#0d1b33');
+        grad.addColorStop(1, '#1b2f52');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 1024, 512);
+        /* bintang: pseudo-acak deterministik supaya stabil antar render */
+        let seed = 42;
+        const rnd = () => {
+            seed = (seed * 16807) % 2147483647;
+            return seed / 2147483647;
+        };
+        for (let i = 0; i < 220; i++) {
+            const x = rnd() * 1024;
+            const y = rnd() * 300;
+            const r = 0.6 + rnd() * 1.4;
+            g.fillStyle = 'rgba(255,255,255,' + (0.35 + rnd() * 0.6).toFixed(2) + ')';
+            g.beginPath();
+            g.arc(x, y, r, 0, Math.PI * 2);
+            g.fill();
+        }
+        /* bulan */
+        const mg = g.createRadialGradient(830, 110, 8, 830, 110, 70);
+        mg.addColorStop(0, 'rgba(255,244,200,.95)');
+        mg.addColorStop(0.25, 'rgba(255,244,200,.45)');
+        mg.addColorStop(1, 'rgba(255,244,200,0)');
+        g.fillStyle = mg;
+        g.beginPath();
+        g.arc(830, 110, 70, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#f7efc8';
+        g.beginPath();
+        g.arc(830, 110, 26, 0, Math.PI * 2);
+        g.fill();
+        return new THREE.CanvasTexture(c);
+    })();
+    scene.background = skyDayTex;
+    scene.fog = new THREE.Fog(0xc97a45, 30, 60);
+    camera = new THREE.PerspectiveCamera(44, canvas.clientWidth / 460, 0.1, 200);
+    /* --- Pencahayaan: matahari sore yang lebih lembut supaya kiswah tetap hitam --- */
+    sceneAmb = new THREE.AmbientLight(0xfff4dd, 0.22);
+    scene.add(sceneAmb);
+    sceneHemi = new THREE.HemisphereLight(0xffeec4, 0x8a6a4a, 0.4);
+    scene.add(sceneHemi);
+    sceneSun = new THREE.DirectionalLight(0xffd9a0, 0.85);
+    sceneSun.position.set(10, 16, 8);
+    sceneSun.castShadow = true;
+    sceneSun.shadow.mapSize.set(2048, 2048);
+    sceneSun.shadow.camera.left = -16;
+    sceneSun.shadow.camera.right = 16;
+    sceneSun.shadow.camera.top = 16;
+    sceneSun.shadow.camera.bottom = -16;
+    sceneSun.shadow.camera.far = 50;
+    sceneSun.shadow.bias = -0.0005;
+    scene.add(sceneSun);
+    sceneFill = new THREE.DirectionalLight(0xbfd8ff, 0.25);
+    sceneFill.position.set(-8, 6, -10);
+    scene.add(sceneFill);
+    /* lampu masjid untuk mode malam (hanya menyala di dark mode) */
+    sceneLamps = [];
+    [
+        [4.5, 4.5, 0],
+        [-4.5, 4.5, 0],
+        [0, 5, -6],
+    ].forEach((p) => {
+        const lamp = new THREE.PointLight(0xffc46b, 0.9, 20, 1.5);
+        lamp.position.set(p[0], p[1], p[2]);
+        lamp.visible = false;
+        scene.add(lamp);
+        sceneLamps.push(lamp);
     });
-    const cone = M(new THREE.ConeGeometry(0.34, 1.5, 12),
-      new THREE.MeshStandardMaterial({color:0x0e6b4f, roughness:0.5, metalness:0.3}), 0, 6.5, 0);
-    cone.castShadow = true; g.add(cone);
-    g.add(M(new THREE.SphereGeometry(0.09, 10, 8), gold(0.3), 0, 7.35, 0));
-    scene.add(g);
-  };
-  minaret(-9, -9); minaret(9, -9); minaret(-9, 9); minaret(9, 9);
-  minaret(-10, 0); minaret(10, 0);
-
-  /* --- Dinding rendah sekeliling Mataf (bayangan arsitektur masjid) --- */
-  const wall = M(new THREE.TorusGeometry(13.2, 0.28, 10, 64),
-    new THREE.MeshStandardMaterial({color:0xe6dfca, roughness:0.9}), 0, 0.4, 0);
-  wall.rotation.x = Math.PI / 2; scene.add(wall);
-
-  window._hot = [];
-  HOTSPOTS.forEach(h => {
-    const s = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16), new THREE.MeshBasicMaterial({color:0xd9b978}));
-    s.position.set(h.x, h.y, h.z); s.userData.hot = h; s.userData.base = 1; scene.add(s); window._hot.push(s);
-    const halo = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 24),
-      new THREE.MeshBasicMaterial({color:0xd9b978, transparent:true, opacity:0.7, side:THREE.DoubleSide}));
-    halo.position.set(h.x, h.y, h.z); halo.lookAt(camera.position); scene.add(halo); s.userData.halo = halo;
-  });
-  const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
-  let dragging=false, lx=0, ly=0;
-  canvas.addEventListener('pointerdown', e => { dragging=true; lx=e.clientX; ly=e.clientY; });
-  window.addEventListener('pointerup', () => dragging=false);
-  canvas.addEventListener('pointermove', e => { if(!dragging) return; theta -= (e.clientX-lx)*0.008; phi = Math.max(0.25, Math.min(1.45, phi - (e.clientY-ly)*0.005)); lx=e.clientX; ly=e.clientY; });
-  canvas.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(7, Math.min(28, dist + e.deltaY*0.02)); }, {passive:false});
-  canvas.addEventListener('click', e => {
-    const r = canvas.getBoundingClientRect();
-    mouse.x = ((e.clientX-r.left)/r.width)*2-1; mouse.y = -((e.clientY-r.top)/r.height)*2+1;
-    ray.setFromCamera(mouse, camera);
-    const hit = ray.intersectObjects(window._hot);
-    if(hit.length) showHot(hit[0].object.userData.hot);
-  });
-  $('#zoomIn').onclick = () => { dist = Math.max(7, dist-2); };
-  $('#zoomOut').onclick = () => { dist = Math.min(28, dist+2); };
-  $('#spinToggle').onclick = e => { spin = !spin; e.target.textContent = '⟳ Putar otomatis: ' + (spin?'menyala':'mati'); };
-  $$('[data-view]').forEach(b => b.addEventListener('click', () => {
-    if(b.dataset.view==='sai'){ theta=0; phi=1.12; dist=18; showHot(HOTSPOTS[3]); }
-    else if(b.dataset.view==='maqam'){ theta=-0.8; phi=1.1; dist=12; showHot(HOTSPOTS[2]); }
-    else { theta=0.45; phi=1.12; dist=14; showHot(HOTSPOTS[0]); }
-  }));
-  threeReady = true;
-  (function loop(){
-    requestAnimationFrame(loop);
-    if(spin) theta += 0.004;
-    const t = performance.now() / 1000;
-    window._hot.forEach((s, i) => {
-      const p = 1 + 0.18 * Math.sin(t * 2.5 + i);
-      s.scale.set(p, p, p);
-      if(s.userData.halo) s.userData.halo.lookAt(camera.position);
+    const gold = (rough) => new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.85, roughness: rough == null ? 0.3 : rough });
+    const marble = (c) => new THREE.MeshStandardMaterial({ color: c || 0xe9e4d6, roughness: 0.85, metalness: 0.02 });
+    const M = (geo, mat, x, y, z) => {
+        const m = new THREE.Mesh(geo, mat);
+        m.position.set(x, y, z);
+        return m;
+    };
+    /* --- Lantai marmer Mataf krem hangat yang lebih dalam (tidak putih menyilaukan) --- */
+    plazaMat = marble(0xc4ab7c);
+    const plaza = M(new THREE.CylinderGeometry(15, 15, 0.3, 64), plazaMat, 0, -0.15, 0);
+    plaza.receiveShadow = true;
+    scene.add(plaza);
+    matafMat = marble(0xd9c49a);
+    const mataf = M(new THREE.CylinderGeometry(11.5, 11.5, 0.34, 64), matafMat, 0, -0.13, 0);
+    mataf.receiveShadow = true;
+    scene.add(mataf);
+    [3.8, 5.2, 6.6, 8.0, 9.4, 10.6].forEach((r, i) => {
+        const ring = M(new THREE.RingGeometry(r - 0.03, r + 0.03, 72), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x2e7d5b : 0xb08d3e, side: THREE.DoubleSide, transparent: true, opacity: 0.22 }), 0, 0.05, 0);
+        ring.rotation.x = -Math.PI / 2;
+        scene.add(ring);
     });
-    camera.position.set(dist*Math.sin(phi)*Math.sin(theta), dist*Math.cos(phi), dist*Math.sin(phi)*Math.cos(theta));
-    camera.lookAt(0, 2.0, 0);
-    renderer.render(scene, camera);
-  })();
+    /* garis radial samar dari Ka'bah ke tepi Mataf */
+    for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        const line = M(new THREE.PlaneGeometry(0.06, 6.4), new THREE.MeshBasicMaterial({ color: 0x0e6b4f, transparent: true, opacity: 0.08, side: THREE.DoubleSide }), Math.sin(a) * 7.2, 0.05, Math.cos(a) * 7.2);
+        line.rotation.x = -Math.PI / 2;
+        line.rotation.z = -a;
+        scene.add(line);
+    }
+    /* --- Ka'bah: kiswah hitam berkilau halus --- */
+    const kiswahTex = (() => {
+        const c = document.createElement('canvas');
+        c.width = 1024;
+        c.height = 128;
+        const g = c.getContext('2d');
+        const grad = g.createLinearGradient(0, 0, 0, 128);
+        grad.addColorStop(0, '#e8c85c');
+        grad.addColorStop(0.25, '#c9a227');
+        grad.addColorStop(0.75, '#a8821c');
+        grad.addColorStop(1, '#d9b978');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 1024, 128);
+        g.strokeStyle = 'rgba(122,92,16,.85)';
+        g.lineWidth = 4;
+        g.strokeRect(6, 6, 1012, 116);
+        g.strokeStyle = 'rgba(255,240,190,.6)';
+        g.lineWidth = 2;
+        g.strokeRect(14, 14, 996, 100);
+        g.fillStyle = '#6d5310';
+        g.font = 'bold 54px "Traditional Arabic", serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        for (let i = 0; i < 4; i++)
+            g.fillText('الله أكبر', 128 + i * 256, 66);
+        return new THREE.CanvasTexture(c);
+    })();
+    const kabah = new THREE.Group();
+    /* kiswah hitam pekat: kain kasar yang hampir tidak memantulkan cahaya,
+       dipakai bersama untuk dinding dan atap supaya warnanya sama persis */
+    const kiswahMat = new THREE.MeshStandardMaterial({ color: 0x000000, roughness: 0.95, metalness: 0.0 });
+    const body = M(new THREE.BoxGeometry(3, 3.4, 3), kiswahMat, 0, 1.7, 0);
+    body.castShadow = true;
+    body.receiveShadow = true;
+    kabah.add(body);
+    /* lis emas di dasar kiswah */
+    kabah.add(M(new THREE.BoxGeometry(3.06, 0.09, 3.06), gold(0.35), 0, 0.2, 0));
+    /* sabuk emas (hizam) dengan kaligrafi — lebih lebar supaya terlihat dari kamera */
+    const band = M(new THREE.BoxGeometry(3.08, 0.72, 3.08), new THREE.MeshStandardMaterial({ map: kiswahTex, metalness: 0.7, roughness: 0.35 }), 0, 2.85, 0);
+    band.castShadow = true;
+    kabah.add(band);
+    /* atap hitam pekat — material kiswah yang sama dengan dinding */
+    kabah.add(M(new THREE.BoxGeometry(3.04, 0.1, 3.04), kiswahMat, 0, 3.44, 0));
+    /* talang emas (mizab) di sisi utara atap */
+    const mizab = M(new THREE.BoxGeometry(0.22, 0.14, 0.9), gold(0.25), 0.7, 3.42, -1.75);
+    mizab.rotation.x = 0.12;
+    kabah.add(mizab);
+    /* Hajar Aswad — batu kecil keperakan di sudut timur */
+    const hajar = M(new THREE.SphereGeometry(0.16, 16, 12), new THREE.MeshStandardMaterial({ color: 0x9aa0a8, metalness: 0.85, roughness: 0.25 }), 1.52, 1.35, 0.9);
+    hajar.scale.set(0.6, 1, 1);
+    kabah.add(hajar);
+    scene.add(kabah);
+    /* --- Maqam Ibrahim: kaca jernih berbingkai emas dengan batu di dalamnya --- */
+    const maqam = new THREE.Group();
+    maqam.position.set(-4.3, 0, 3.0);
+    const mBase = M(new THREE.CylinderGeometry(0.75, 0.88, 0.32, 24), marble(0xd8cfae), 0, 0.2, 0);
+    mBase.castShadow = true;
+    maqam.add(mBase);
+    /* batu Maqam di dalam kaca */
+    const stone = M(new THREE.BoxGeometry(0.42, 0.62, 0.42), new THREE.MeshStandardMaterial({ color: 0x8a7a5a, roughness: 0.9, flatShading: true }), 0, 0.68, 0);
+    stone.castShadow = true;
+    maqam.add(stone);
+    /* kaca yang lebih tinggi dan jernih supaya batu di dalamnya terlihat */
+    const glass = M(new THREE.BoxGeometry(0.95, 1.35, 0.95), new THREE.MeshStandardMaterial({ color: 0xd8f0e8, transparent: true, opacity: 0.3, roughness: 0.05, metalness: 0.05 }), 0, 1.04, 0);
+    maqam.add(glass);
+    /* bingkai emas yang lebih tebal di keempat sisi kaca */
+    [[0, 0, 0.5], [0, 0, -0.5]].forEach((p) => maqam.add(M(new THREE.BoxGeometry(1.05, 1.42, 0.1), gold(0.35), p[0], 1.04, p[2])));
+    [[0.5, 0, 0], [-0.5, 0, 0]].forEach((p) => maqam.add(M(new THREE.BoxGeometry(0.1, 1.42, 1.05), gold(0.35), p[0], 1.04, p[2])));
+    /* lis emas di atas dan bawah kaca */
+    maqam.add(M(new THREE.BoxGeometry(1.06, 0.08, 1.06), gold(0.35), 0, 1.78, 0));
+    maqam.add(M(new THREE.BoxGeometry(1.06, 0.08, 1.06), gold(0.35), 0, 0.36, 0));
+    const dome = M(new THREE.SphereGeometry(0.58, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), gold(0.3), 0, 1.78, 0);
+    dome.castShadow = true;
+    maqam.add(dome);
+    maqam.add(M(new THREE.SphereGeometry(0.09, 10, 8), gold(0.3), 0, 2.39, 0));
+    scene.add(maqam);
+    /* --- Koridor Sa'i dengan Bukit Safa & Marwah --- */
+    corridorMat = marble(0xbfc9b4);
+    const corridor = M(new THREE.BoxGeometry(15, 0.4, 2.4), corridorMat, 0, 0.2, -5.2);
+    corridor.receiveShadow = true;
+    scene.add(corridor);
+    const hill = (x, z, c) => {
+        /* alas batu */
+        const base = M(new THREE.CylinderGeometry(1.7, 1.9, 0.4, 20), new THREE.MeshStandardMaterial({ color: 0x6b5f4c, roughness: 1 }), x, 0.55, z);
+        base.castShadow = true;
+        base.receiveShadow = true;
+        scene.add(base);
+        /* bukit berbatu: tumpukan bongkahan tak beraturan, bukan kerucut halus */
+        const rockMat = (col) => new THREE.MeshStandardMaterial({ color: col, roughness: 0.95, flatShading: true });
+        const mound = [
+            { geo: new THREE.DodecahedronGeometry(1.15, 0), px: 0, py: 1.15, pz: 0, col: c },
+            { geo: new THREE.DodecahedronGeometry(0.85, 0), px: 0.55, py: 1.75, pz: 0.25, col: c },
+            { geo: new THREE.DodecahedronGeometry(0.7, 0), px: -0.5, py: 1.6, pz: -0.3, col: c },
+            { geo: new THREE.DodecahedronGeometry(0.55, 0), px: 0.05, py: 2.35, pz: -0.05, col: 0x9a8f78 },
+        ];
+        mound.forEach((r) => {
+            const m = M(r.geo, rockMat(r.col), x + r.px, r.py, z + r.pz);
+            m.rotation.set(r.px, r.py, r.pz);
+            m.castShadow = true;
+            m.receiveShadow = true;
+            scene.add(m);
+        });
+        /* batu-batu kecil di lereng */
+        for (let i = 0; i < 5; i++) {
+            const a = (i / 5) * Math.PI * 2 + 0.5;
+            const rock = M(new THREE.DodecahedronGeometry(0.28, 0), new THREE.MeshStandardMaterial({ color: 0x5d5342, roughness: 1, flatShading: true }), x + Math.sin(a) * 0.95, 0.95, z + Math.cos(a) * 0.95);
+            rock.castShadow = true;
+            scene.add(rock);
+        }
+        /* penanda emas datar di puncak — bukan bola emas */
+        const cap = M(new THREE.CylinderGeometry(0.34, 0.38, 0.08, 20), gold(0.35), x, 2.82, z);
+        scene.add(cap);
+    };
+    hill(-6.8, -5.2, 0x8a7f6a);
+    hill(6.8, -5.2, 0x7d7466);
+    for (let x = -6; x <= 6; x += 2) {
+        scene.add(M(new THREE.BoxGeometry(0.14, 0.5, 0.14), gold(0.4), x, 0.65, -4.1));
+    }
+    /* --- Menara Masjidil Haram --- */
+    const minaret = (x, z) => {
+        const grp = new THREE.Group();
+        grp.position.set(x, 0, z);
+        const base = M(new THREE.BoxGeometry(0.9, 1.2, 0.9), marble(0xf2ead8), 0, 0.6, 0);
+        base.castShadow = true;
+        grp.add(base);
+        const shaft = M(new THREE.CylinderGeometry(0.26, 0.34, 4.6, 12), new THREE.MeshStandardMaterial({ color: 0xf5efdd, roughness: 0.7 }), 0, 3.5, 0);
+        shaft.castShadow = true;
+        grp.add(shaft);
+        [2.7, 4.5].forEach((y) => {
+            grp.add(M(new THREE.CylinderGeometry(0.5, 0.5, 0.16, 12), gold(0.35), 0, y, 0));
+            grp.add(M(new THREE.CylinderGeometry(0.34, 0.34, 0.3, 12), marble(0xf2ead8), 0, y + 0.22, 0));
+        });
+        const cone = M(new THREE.ConeGeometry(0.34, 1.5, 12), new THREE.MeshStandardMaterial({ color: 0x0e6b4f, roughness: 0.5, metalness: 0.3 }), 0, 6.5, 0);
+        cone.castShadow = true;
+        grp.add(cone);
+        grp.add(M(new THREE.SphereGeometry(0.09, 10, 8), gold(0.3), 0, 7.35, 0));
+        scene.add(grp);
+    };
+    minaret(-9, -9);
+    minaret(9, -9);
+    minaret(-9, 9);
+    minaret(9, 9);
+    minaret(-9.2, 0);
+    minaret(9.2, 0);
+    /* --- Dinding rendah sekeliling Mataf (bayangan arsitektur masjid) --- */
+    wallMat = new THREE.MeshStandardMaterial({ color: 0xd9d0b4, roughness: 0.9 });
+    const wall = M(new THREE.TorusGeometry(13.2, 0.28, 10, 64), wallMat, 0, 0.4, 0);
+    wall.rotation.x = Math.PI / 2;
+    scene.add(wall);
+    window._hot = [];
+    HOTSPOTS.forEach((h) => {
+        const s = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16), new THREE.MeshBasicMaterial({ color: 0xd9b978 }));
+        s.position.set(h.x, h.y, h.z);
+        s.userData.hot = h;
+        scene.add(s);
+        window._hot.push(s);
+        const halo = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 24), new THREE.MeshBasicMaterial({ color: 0xd9b978, transparent: true, opacity: 0.7, side: THREE.DoubleSide }));
+        halo.position.set(h.x, h.y, h.z);
+        halo.lookAt(camera.position);
+        scene.add(halo);
+        s.userData.halo = halo;
+    });
+    const ray = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    let dragging = false;
+    let lx = 0;
+    let ly = 0;
+    canvas.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        lx = e.clientX;
+        ly = e.clientY;
+    });
+    window.addEventListener('pointerup', () => {
+        dragging = false;
+    });
+    canvas.addEventListener('pointermove', (e) => {
+        if (!dragging)
+            return;
+        theta -= (e.clientX - lx) * 0.008;
+        phi = Math.max(0.25, Math.min(1.45, phi - (e.clientY - ly) * 0.005));
+        lx = e.clientX;
+        ly = e.clientY;
+    });
+    canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        dist = Math.max(7, Math.min(28, dist + e.deltaY * 0.02));
+    }, { passive: false });
+    canvas.addEventListener('click', (e) => {
+        const r = canvas.getBoundingClientRect();
+        mouse.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+        mouse.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+        ray.setFromCamera(mouse, camera);
+        const hit = ray.intersectObjects(window._hot);
+        if (hit.length)
+            showHot(hit[0].object.userData.hot);
+    });
+    $('#zoomIn').onclick = () => {
+        dist = Math.max(7, dist - 2);
+    };
+    $('#zoomOut').onclick = () => {
+        dist = Math.min(28, dist + 2);
+    };
+    $('#spinToggle').onclick = (e) => {
+        spin = !spin;
+        e.target.textContent = '⟳ Putar otomatis: ' + (spin ? 'menyala' : 'mati');
+    };
+    $$('[data-view]').forEach((b) => {
+        b.addEventListener('click', () => {
+            const view = b.dataset.view ?? '';
+            if (view === 'sai') {
+                theta = 0;
+                phi = 1.12;
+                dist = 18;
+                showHot(HOTSPOTS[3]);
+            }
+            else if (view === 'maqam') {
+                theta = -0.8;
+                phi = 1.1;
+                dist = 12;
+                showHot(HOTSPOTS[2]);
+            }
+            else {
+                theta = 0.45;
+                phi = 1.12;
+                dist = 15;
+                showHot(HOTSPOTS[0]);
+            }
+        });
+    });
+    threeReady = true;
+    applySceneTheme();
+    const loop = () => {
+        requestAnimationFrame(loop);
+        if (spin)
+            theta += 0.004;
+        const t = performance.now() / 1000;
+        window._hot.forEach((s, i) => {
+            const p = 1 + 0.18 * Math.sin(t * 2.5 + i);
+            s.scale.set(p, p, p);
+            if (s.userData.halo)
+                s.userData.halo.lookAt(camera.position);
+        });
+        camera.position.set(dist * Math.sin(phi) * Math.sin(theta), dist * Math.cos(phi), dist * Math.sin(phi) * Math.cos(theta));
+        camera.lookAt(0, 2.0, 0);
+        renderer.render(scene, camera);
+    };
+    loop();
 }
-function showHot(h){ $('#infoPanel').innerHTML = '<b>'+h.t+'</b><br>'+h.d; }
 function renderGates(){ const el = $('#gateList'); el.innerHTML=''; GATES.forEach(g => { const b = document.createElement('button'); b.innerHTML = '<b>'+g.n+'</b><br><span class="small">'+g.l+'</span>'; b.onclick = () => { $('#infoPanel').innerHTML = '<b>'+g.n+'</b><br>'+g.l; }; el.appendChild(b); }); }
 
 /* ---------- Terjemah ---------- */
