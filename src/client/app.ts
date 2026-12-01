@@ -283,7 +283,9 @@ interface DoaItem {
   arti: string;
 }
 interface Gate {
+  no: string; /* nomor pintu resmi; '' bila tidak bernomor */
   n: string;
+  ar: string; /* nama Arab */
   l: string;
 }
 interface Phrase {
@@ -306,12 +308,13 @@ const EXTRA_DOA: DoaItem[] = [
   { t: 'Doa masuk Masjidil Haram', arab: 'اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ', latin: 'Allāhummaftaḥ lī abwāba raḥmatik', arti: 'Ya Allah, bukakanlah untukku pintu-pintu rahmat-Mu.' },
 ];
 const GATES: Gate[] = [
-  { n: 'Bab Raja Abdul Aziz', l: 'Sisi selatan Masjidil Haram — pintu utama, dekat area perluasan selatan.' },
-  { n: 'Bab Raja Fahd', l: 'Sisi barat laut Masjidil Haram, dekat area perluasan Raja Fahd.' },
-  { n: 'Bab Umrah', l: 'Sisi utara Masjidil Haram.' },
-  { n: 'Bab as-Salam', l: 'Sisi timur Masjidil Haram, dekat Bukit Safa — sering dipakai jemaah yang akan tawaf.' },
-  { n: 'Bab Ali bin Abi Thalib', l: 'Sisi timur Masjidil Haram.' },
-  { n: 'Bab al-Fath', l: 'Sisi utara Masjidil Haram.' },
+  { no: '1', n: 'Bab Malik Abdul Aziz', ar: 'باب الملك عبد العزيز', l: 'Sisi selatan — pintu utama, menghadap Menara Jam (Abraj Al Bait), langsung ke Mataf.' },
+  { no: '45', n: 'Bab al-Fath', ar: 'باب الفتح', l: 'Sisi utara — dekat Marwah.' },
+  { no: '62', n: 'Bab al-Umrah', ar: 'باب العمرة', l: 'Sisi barat / barat laut — jalur langsung ke Mataf, populer untuk jemaah umrah (beberapa panduan menulis 62–63).' },
+  { no: '79', n: 'Bab Malik Fahd', ar: 'باب الملك فهد', l: 'Sisi barat / barat daya — dekat Jabal Omar, langsung ke Mataf.' },
+  { no: '100', n: 'Bab Malik Abdullah', ar: 'باب الملك عبد الله', l: 'Sisi utara — pintu perluasan Raja Abdullah.' },
+  { no: '', n: 'Bab as-Salam', ar: 'باب السلام', l: 'Sisi timur — dekat Mas\u2019a / Marwah; pintu bersejarah, tidak bernomor resmi.' },
+  { no: '', n: 'Bab Ali bin Abi Thalib', ar: 'باب علي بن أبي طالب', l: 'Sisi timur — dekat Bukit Safa.' },
 ];
 const PHRASES: Phrase[] = [
   { id: 'Di mana pintu masuk Masjidil Haram?', ar: 'أَيْنَ مَدْخَلُ الْمَسْجِدِ الْحَرَامِ؟', la: 'Ayna madkhal al-Masjid al-Haram?' },
@@ -807,6 +810,7 @@ interface Hotspot {
   z: number;
   t: string;
   d: string;
+  s?: string; /* label singkat di dalam 3D; bila kosong dipakai t */
 }
 
 let renderer: any = null;
@@ -817,7 +821,7 @@ let threeReady = false;
 let spin = false;
 let theta = 0.45;
 let phi = 1.12;
-let dist = 15;
+let dist = 18;
 
 /* --- Referensi scene yang berubah mengikuti tema terang/gelap --- */
 let sceneSun: any = null;
@@ -863,6 +867,14 @@ const HOTSPOTS: Hotspot[] = [
   { id: 'safa', x: -7, y: 1, z: -4, t: 'Bukit Safa', d: "Titik awal Sa'i. Sa'i dilakukan 7 kali antara Safa dan Marwah, berakhir di Marwah." },
   { id: 'marwah', x: 7, y: 1, z: -4, t: 'Bukit Marwah', d: "Titik akhir Sa'i (kali ke-7)." },
   { id: 'zamzam', x: 3, y: 0.8, z: -3, t: 'Air Zamzam', d: 'Minum air Zamzam setelah tawaf dan berdoa.' },
+  /* Pintu masuk utama Masjidil Haram — posisi skematis di sekeliling Mataf
+   * (depan = selatan, belakang = utara). Tanpa informasi pintu Ka'bah. */
+  { id: 'gate1', x: -11, y: 0.8, z: 3, t: 'Pintu 1 — Bab Malik Abdul Aziz', s: 'Pintu 1', d: 'Pintu utama di sisi selatan, menghadap Menara Jam (Abraj Al Bait). Langsung ke Mataf. Nama Arab: باب الملك عبد العزيز.' },
+  { id: 'gate45', x: 6, y: 0.8, z: -12, t: 'Pintu 45 — Bab al-Fath', s: 'Pintu 45', d: 'Sisi utara, dekat Marwah. Nama Arab: باب الفتح.' },
+  { id: 'gate62', x: -11.5, y: 0.8, z: -4.5, t: 'Pintu 62 — Bab al-Umrah', s: 'Pintu 62', d: 'Sisi barat / barat laut — jalur langsung ke Mataf, populer untuk jemaah umrah (beberapa panduan menulis 62–63). Nama Arab: باب العمرة.' },
+  { id: 'gate79', x: -12.5, y: 0.8, z: -0.5, t: 'Pintu 79 — Bab Malik Fahd', s: 'Pintu 79', d: 'Sisi barat / barat daya, dekat Jabal Omar. Langsung ke Mataf. Nama Arab: باب الملك فهد.' },
+  { id: 'gate100', x: -6, y: 0.8, z: -12, t: 'Pintu 100 — Bab Malik Abdullah', s: 'Pintu 100', d: 'Sisi utara — pintu perluasan Raja Abdullah. Nama Arab: باب الملك عبد الله.' },
+  { id: 'gatesalam', x: 12.5, y: 0.8, z: -4, t: 'Bab as-Salam (tanpa nomor)', s: 'Bab as-Salam', d: 'Sisi timur, dekat Mas\u2019a / Marwah. Pintu bersejarah, tidak bernomor resmi. Nama Arab: باب السلام.' },
 ];
 
 /* Label informasi mengambang di dalam tampilan 3D (HTML overlay yang
@@ -875,6 +887,12 @@ const LABEL_ANCHOR: Record<string, [number, number, number]> = {
   safa: [-7, 2.9, -5.2],
   marwah: [7, 2.9, -5.2],
   zamzam: [3, 2.4, -3],
+  gate1: [-11, 3.9, 3],
+  gate45: [6, 2.8, -12],
+  gate62: [-15.8, 3.6, -4.5],
+  gate79: [-12.5, 2.0, -0.5],
+  gate100: [-6, 3.4, -12],
+  gatesalam: [12.5, 2.6, -4],
 };
 function buildSceneLabels(): void {
   const box = $('#sceneLabels');
@@ -884,7 +902,7 @@ function buildSceneLabels(): void {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'scene-label';
-    b.textContent = h.t;
+    b.textContent = h.s || h.t;
     b.addEventListener('click', () => {
       showHot(h);
       sceneLabels.forEach((l) => l.el.classList.toggle('active', l.hot === h));
@@ -1390,7 +1408,7 @@ function init3D(): void {
       } else if (view === 'maqam') {
         theta = -0.8; phi = 1.1; dist = 12; showHot(HOTSPOTS[2] as Hotspot);
       } else {
-        theta = 0.45; phi = 1.12; dist = 15; showHot(HOTSPOTS[0] as Hotspot);
+        theta = 0.45; phi = 1.12; dist = 18; showHot(HOTSPOTS[0] as Hotspot);
       }
     });
   });
@@ -1414,15 +1432,17 @@ function init3D(): void {
 }
 
 function renderGates(): void {
-  const el = $('#gateList');
-  el.innerHTML = '';
-  GATES.forEach((g) => {
-    const b = document.createElement('button');
-    b.innerHTML = '<b>' + g.n + '</b><br><span class="small">' + g.l + '</span>';
-    b.onclick = () => {
-      $('#infoPanel').innerHTML = '<b>' + g.n + '</b><br>' + g.l;
-    };
-    el.appendChild(b);
+  document.querySelectorAll<HTMLElement>('#gateList, #gateListPanduan').forEach((el) => {
+    el.innerHTML = '';
+    GATES.forEach((g) => {
+      const b = document.createElement('button');
+      const title = g.no ? 'Pintu ' + g.no + ' — ' + g.n : g.n;
+      b.innerHTML = '<b>' + title + '</b><br><span dir="rtl" lang="ar">' + g.ar + '</span><br><span class="small">' + g.l + '</span>';
+      b.onclick = () => {
+        $('#infoPanel').innerHTML = '<b>' + title + '</b><br>' + g.l;
+      };
+      el.appendChild(b);
+    });
   });
 }
 
